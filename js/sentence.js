@@ -1,0 +1,276 @@
+// The sentence: a small port of the app's grammar (Grammar.swift) and a renderer
+// that moves words like the app does. Every word is its own box with a stable
+// key, so when commas, "and" or the tense change, words already on screen glide
+// to their new places (FLIP), new ones settle in from below, and old ones fade.
+
+import { GLYPHS, STICKERS } from "../assets/art.js";
+import { FEELING_GLYPH } from "./color.js";
+
+export const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+// --- Art --------------------------------------------------------------------
+
+export function glyphSVG(name, stroke = 2.4, cls = "gly") {
+  const g = GLYPHS[name];
+  if (!g) return "";
+  const body = g.filled
+    ? `<path d="${g.d}" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="${((stroke - 1.5) * g.thicken).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"/>`
+    : `<path d="${g.d}" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+}
+
+export function stickerSVG(name, cls = "stk") {
+  const s = STICKERS[name];
+  if (!s) return glyphSVG(name);
+  return `<svg class="${cls}" viewBox="0 0 24 24" style="--tilt:${s.tilt}deg" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round">${s.svg}</g></svg>`;
+}
+
+// A spring as a CSS linear() easing: duration 0.42 s, bounce 0.12 (Animation.settle).
+function springEasing(bounce = 0.12, steps = 40) {
+  const zeta = 1 - bounce, omega = 2 * Math.PI / 0.42 * 1.0;
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * 0.42 * 1.25;
+    const wd = omega * Math.sqrt(Math.max(1e-6, 1 - zeta * zeta));
+    const v = 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + (zeta * omega / wd) * Math.sin(wd * t));
+    pts.push(+v.toFixed(4));
+  }
+  pts[pts.length - 1] = 1;
+  return `linear(${pts.join(", ")})`;
+}
+export const SETTLE = CSS.supports("animation-timing-function", "linear(0, 1)") ? springEasing() : "cubic-bezier(.2,.9,.3,1.04)";
+export const OUT = "cubic-bezier(.23, 1, .32, 1)";
+
+// --- Grammar ----------------------------------------------------------------
+
+/** Joins items: "A", "A and B", "A, B, and C". Returns [item, glue-after][]. */
+function joined(items) {
+  return items.map((it, i) => {
+    const n = items.length;
+    let after = "";
+    if (n >= 3 && i < n - 2) after = ",";
+    if (n >= 3 && i === n - 2) after = ",";
+    return { it, after, andBefore: n >= 2 && i === n - 1 };
+  });
+}
+
+const words = (s) => s.split(" ").filter(Boolean);
+
+/**
+ * state: {
+ *   feeling, ending, past, ask,
+ *   intentions: [{ id, text, glyph, done }], remembers: [{ id, text, glyph, time }],
+ *   pill: true to show the feeling as a tappable pill
+ * }
+ * Returns a flat list of word boxes.
+ */
+export function compose(state) {
+  const out = [];
+  const lead = (key, text) => words(text).forEach((w, i) => out.push({ key: `${key}:${w}:${i}`, kind: "lead", text: w }));
+  const punct = (p) => { if (p && out.length) out[out.length - 1].punct = (out[out.length - 1].punct || "") + p; };
+
+  // Feeling. "Woke up sunny." reads the same today and once the day is past, so
+  // the words keep one key and stay put when the tense turns.
+  if (!state.feeling && state.ask) {
+    lead("feel", "Woke up");
+    out.push({ key: `pill`, kind: "pill", feeling: null, interactive: !!state.pill });
+  } else if (!state.feeling) {
+    lead("q", "How did you wake up?");
+  } else if (!state.past && state.pill) {
+    lead("feel", "Woke up");
+    out.push({ key: `pill`, kind: "pill", feeling: state.feeling, interactive: true });
+    punct(".");
+  } else {
+    lead("feel", "Woke up");
+    out.push({ key: `feelword`, kind: "word", glyph: FEELING_GLYPH[state.feeling], text: state.feeling });
+    punct(".");
+  }
+
+  // Intentions
+  const ints = state.intentions || [];
+  if (ints.length) {
+    lead("int", state.past ? "Wanted to" : "I want to");
+    for (const { it, after, andBefore } of joined(ints)) {
+      if (andBefore) lead(`and-${it.id}`, "and");
+      token(out, it, state.past);
+      punct(after);
+    }
+    punct(".");
+  }
+
+  // Remember
+  const rems = state.remembers || [];
+  if (rems.length) {
+    lead("rem", state.past ? "Remembered" : "Don’t forget");
+    for (const { it, after, andBefore } of joined(rems)) {
+      if (andBefore) lead(`and-${it.id}`, "and");
+      token(out, it, state.past);
+      if (it.time) {
+        lead(`at-${it.id}`, "at");
+        words(it.time).forEach((w, i) => out.push({ key: `${it.id}-time:${i}`, kind: "word", text: w, owner: it.id, faded: false }));
+      }
+      punct(after);
+    }
+    punct(".");
+  }
+
+  if (state.past && state.ending) {
+    lead("ended", "Ended");
+    out.push({ key: `endword`, kind: "word", glyph: FEELING_GLYPH[state.ending], text: state.ending });
+    punct(".");
+  }
+  return out;
+}
+
+function token(out, it, past) {
+  const ws = words(it.text);
+  const done = !!it.done;
+  const letGo = past && !done && it.kind !== "remember";
+  ws.forEach((w, i) => {
+    out.push({
+      key: `${it.id}:${i}`, kind: "word", text: w, owner: it.id,
+      sticker: i === 0 && !letGo ? (done ? "check" : it.glyph) : null,
+      letGo: i === 0 && letGo,
+      done: done && !past, checked: done && past, muted: (done && !past) || letGo,
+      strikeIndex: i, strikeCount: ws.length, strikeLen: ws.slice(0, i).join(" ").length, strikeTotal: it.text.length,
+    });
+  });
+}
+
+// --- Rendering ----------------------------------------------------------------
+
+export class Sentence {
+  constructor(el, { onPill } = {}) {
+    this.el = el;
+    this.el.classList.add("sentence-flow");
+    this.nodes = new Map();
+    this.onPill = onPill;
+    el.addEventListener("click", (e) => {
+      const pill = e.target.closest(".pill.is-interactive");
+      if (pill && this.onPill) this.onPill(pill, e);
+    });
+  }
+
+  innerFor(w) {
+    if (w.kind === "pill") {
+      const chev = w.interactive ? `<span class="chev">${glyphSVG("chevronDown", 2.6)}</span>` : "";
+      const tag = w.interactive ? "button" : "span";
+      const label = w.feeling ? `Woke up ${w.feeling}. Change the weather` : "Choose how you woke up";
+      const glyph = w.feeling ? glyphSVG(FEELING_GLYPH[w.feeling]) : "";
+      const p = w.punct ? `<span class="punct">${w.punct}</span>` : "";
+      return `<${tag} class="pill ${w.interactive ? "is-interactive" : ""}" ${w.interactive ? `type="button" aria-label="${label}" aria-haspopup="dialog"` : ""}>${glyph}<span class="pill-word">${w.feeling || "how?"}</span>${chev}</${tag}>${p}`;
+    }
+    let pre = "";
+    if (w.sticker) pre = `<span class="mark-slot">${stickerSVG(w.sticker)}</span>`;
+    else if (w.letGo) pre = `<span class="mark-slot letgo">${glyphSVG("tilde", 2.4)}</span>`;
+    else if (w.glyph) pre = `<span class="mark-slot plain">${glyphSVG(w.glyph)}</span>`;
+    const p = w.punct ? `<span class="punct">${w.punct}</span>` : "";
+    const cont = w.strikeCount && w.strikeIndex < w.strikeCount - 1 ? " cont" : "";
+    return `${pre}<span class="t">${w.text}<i class="strike${cont}"></i></span>${p}`;
+  }
+
+  /** Renders a new state, animating from the current one. */
+  render(state, { instant = false, stagger = 0 } = {}) {
+    const list = compose(state);
+    const el = this.el;
+    const animate = !instant && !reduceMotion.matches && el.isConnected;
+    const box = el.getBoundingClientRect();
+    const scale = el.offsetWidth ? box.width / el.offsetWidth : 1;
+
+    // First: where each word is now, including any motion in flight.
+    const first = new Map();
+    if (animate) for (const [k, n] of this.nodes) {
+      const r = n.getBoundingClientRect();
+      first.set(k, { x: (r.left - box.left) / scale, y: (r.top - box.top) / scale });
+    }
+
+    // Leaving words: hold them where they were and fade them.
+    const keep = new Set(list.map((w) => w.key));
+    for (const [k, n] of this.nodes) {
+      if (keep.has(k)) continue;
+      this.nodes.delete(k);
+      if (!animate) { n.remove(); continue; }
+      const f = first.get(k);
+      n.getAnimations().forEach((a) => a.cancel());
+      n.classList.add("leaving");
+      n.style.left = `${f.x}px`; n.style.top = `${f.y}px`;
+      const a = n.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-4px)" }], { duration: 200, easing: OUT, fill: "forwards" });
+      a.onfinish = () => n.remove();
+    }
+
+    // Update or create, then put them in order.
+    const created = [];
+    const frag = [];
+    for (const w of list) {
+      let n = this.nodes.get(w.key);
+      const sig = JSON.stringify([w.kind, w.text, w.strikeIndex < w.strikeCount - 1, w.punct, w.sticker, w.glyph, w.letGo, w.feeling, w.interactive]);
+      if (!n) {
+        n = document.createElement("span");
+        n.className = "w";
+        n.dataset.key = w.key;
+        this.nodes.set(w.key, n);
+        created.push(n);
+      }
+      if (n.dataset.sig !== sig) {
+        const hadSticker = n.querySelector(".mark-slot .stk")?.outerHTML;
+        n.innerHTML = this.innerFor(w);
+        n.dataset.sig = sig;
+        const now = n.querySelector(".mark-slot .stk")?.outerHTML;
+        if (animate && hadSticker && now && hadSticker !== now) n.querySelector(".mark-slot").classList.add("pop");
+      }
+      n.className = `w ${w.kind === "lead" ? "lead" : w.kind === "pill" ? "has-pill" : "tok"}${w.muted ? " muted" : ""}${w.checked ? " checked" : ""}`;
+      if (w.owner) n.dataset.owner = w.owner;
+      // The strike: the pen moves across the token's words in order.
+      const strike = n.querySelector(".strike");
+      if (strike) {
+        const total = Math.max(1, w.strikeTotal || 1);
+        const dur = 340 + total * 9;
+        const start = ((w.strikeLen || 0) / total) * dur;
+        const len = (w.text.length / total) * dur;
+        strike.style.transitionDuration = w.done ? `${len}ms` : "200ms";
+        strike.style.transitionDelay = w.done ? `${start}ms` : "0ms";
+        // One pen stroke across the token's words: steady from word to word (an
+        // ease on each word made it stutter), slowing only as it reaches the end.
+        const last = w.strikeIndex === w.strikeCount - 1;
+        strike.style.transitionTimingFunction = !w.done ? OUT
+          : w.strikeCount === 1 ? "cubic-bezier(.45, 0, .25, 1)"
+          : last ? "cubic-bezier(.3, .45, .45, 1)" : "linear";
+        n.classList.toggle("is-done", !!w.done);
+      }
+      frag.push(n);
+    }
+    // Put words in order, moving only those out of place (moving a node restarts its
+    // transitions), then a space between each. Leaving words are absolutely placed.
+    for (const c of [...el.childNodes]) if (c.nodeType === 3) c.remove();
+    let cursor = el.firstElementChild;
+    for (const n of frag) {
+      while (cursor && cursor.classList.contains("leaving")) cursor = cursor.nextElementSibling;
+      if (cursor === n) { cursor = cursor.nextElementSibling; continue; }
+      el.insertBefore(n, cursor);
+    }
+    frag.forEach((n, i) => { if (i < frag.length - 1) n.after(document.createTextNode(" ")); });
+
+    if (!animate) return;
+
+    // Last and invert: glide existing words; settle new ones in.
+    for (const n of frag) {
+      const k = n.dataset.key;
+      if (created.includes(n)) {
+        n.animate(
+          [{ opacity: 0, transform: "translateY(0.33em) scale(.96)" }, { opacity: 1, transform: "none" }],
+          { duration: 520, easing: SETTLE, fill: "backwards", delay: 40 + created.indexOf(n) * stagger }
+        );
+        continue;
+      }
+      const f = first.get(k);
+      if (!f) continue;
+      n.getAnimations().forEach((a) => { if (a.id === "flip") a.cancel(); });
+      const r = n.getBoundingClientRect();
+      const x = (r.left - box.left) / scale, y = (r.top - box.top) / scale;
+      const dx = f.x - x, dy = f.y - y;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+      const a = n.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 460, easing: SETTLE });
+      a.id = "flip";
+    }
+  }
+}
