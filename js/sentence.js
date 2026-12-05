@@ -33,10 +33,10 @@ export function stickerSVG(name, cls = "stk") {
 const PILL = {
   edgeText: 0.3,    // edge → a word's first stroke (tall stems want more room)
   edgeGlyph: 0.25,  // edge → the weather glyph
-  glyphWord: 0.15,  // glyph → word
+  glyphWord: 0.2,   // glyph → word: a glyph's gap anywhere in the sentence
   wordChev: 0.13,   // word → chevron
   edgeChev: 0.21,   // chevron → edge (small and centred, so it wants less)
-  around: 0.29,     // ascender → top edge, and baseline → bottom edge: room for any descender
+  around: 0.14,     // ascender → top edge, and descender → bottom edge: centred on the lowercase body
 };
 
 const inkCache = new Map();
@@ -50,6 +50,7 @@ function ink(font, text) {
       left: -m.actualBoundingBoxLeft / 100,               // where the ink starts, from the origin
       right: (m.actualBoundingBoxRight - m.width) / 100,   // how far the ink runs past the advance
       ascent: m.actualBoundingBoxAscent / 100,
+      descent: m.actualBoundingBoxDescent / 100,
       fontAscent: m.fontBoundingBoxAscent / 100,
       fontDescent: m.fontBoundingBoxDescent / 100,
     });
@@ -79,12 +80,14 @@ export function fitPill(pill) {
   const ls = (parseFloat(cs.letterSpacing) || 0) / fs;
   const w = ink(font, word.textContent);
   const ref = ink(font, "dhklbt");
+  const desc = ink(font, "gjpqy").descent;
+  const middle = (ref.ascent - desc) / 2; // the pill's middle, above the baseline
   const em = (v) => `${v.toFixed(3)}em`;
 
   const glyph = pill.querySelector(":scope > .gly");
   const chevBox = pill.querySelector(".chev");
   const chev = chevBox && chevBox.getClientRects().length ? chevBox.querySelector("svg") : null;
-  if (glyph) cropToInk(glyph);
+  const glyphY = glyph ? cropToInk(glyph) : 0;
   const overhang = w.right - ls; // ink past the word's box (its box includes the last letter's spacing)
 
   // Across.
@@ -94,21 +97,32 @@ export function fitPill(pill) {
   // No chevron (the link preview): mirror the left edge, so the ink sits evenly.
   pill.style.paddingRight = em(chev ? PILL.edgeChev : (glyph ? PILL.edgeGlyph : PILL.edgeText) + overhang);
 
-  // Up and down: the same room above the ascender as below the baseline. Negative margins give the
-  // extra height back, so the line keeps the height it would have without the pill.
+  // Up and down, as in the app (FeelingPill): the same room above the ascender as below the descender,
+  // so every weather's pill is the same shape, centred on the lowercase letters. Room below the baseline
+  // instead (the first rule) left short words like "sunny" sitting low. The shape is drawn by ::before,
+  // which can reach past the line where padding can't, so the line keeps its own height.
   const lh = parseFloat(cs.lineHeight) / fs || 1.1;
-  const base = (lh - (ref.fontAscent + ref.fontDescent)) / 2 + ref.fontAscent; // baseline, from the box top
-  const top = PILL.around + ref.ascent - base;
-  const bottom = PILL.around - (lh - base);
-  pill.style.paddingTop = em(top); pill.style.marginTop = em(-top);
-  pill.style.paddingBottom = em(bottom); pill.style.marginBottom = em(-bottom);
-
-  // The chevron on the pill's middle line, which is half the ascender above the baseline.
-  if (chev) {
-    const cy = cropToInk(chev);
-    const h = parseFloat(getComputedStyle(chev).height) / fs;
-    chev.style.verticalAlign = em(ref.ascent / 2 - ((24 - cy) / 24) * h);
+  pill.classList.add("is-fit");
+  // The baseline, from the box top: measured with an empty marker where it can be, else from the font.
+  // offsetTop, not the client rects, so a pill caught mid-animation (scaled or moving) measures the same.
+  let base = (lh - (ref.fontAscent + ref.fontDescent)) / 2 + ref.fontAscent;
+  if (pill.offsetHeight) {
+    const mark = document.createElement("span");
+    mark.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+    word.after(mark);
+    if (mark.offsetParent === pill) base = mark.offsetTop / fs; // .is-fit is position: relative
+    mark.remove();
   }
+  pill.style.setProperty("--pill-top", em(base - ref.ascent - PILL.around));
+  pill.style.setProperty("--pill-bottom", em(lh - base - desc - PILL.around));
+
+  // The glyph's ink and the chevron on the pill's middle line.
+  const centre = (svg, cy) => {
+    const h = parseFloat(getComputedStyle(svg).height) / fs;
+    svg.style.verticalAlign = em(middle - ((24 - cy) / 24) * h);
+  };
+  if (glyph) centre(glyph, glyphY);
+  if (chev) centre(chev, cropToInk(chev));
 }
 
 // Measured with the real font: re-fit once Jakarta has loaded. (fonts.ready alone can resolve before

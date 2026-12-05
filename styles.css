@@ -169,6 +169,14 @@ img, svg, canvas { display: block; }
 .pill.is-interactive { cursor: pointer; transition: background .25s var(--out), transform .3s cubic-bezier(.34, 1.4, .64, 1); }
 .pill.is-interactive:hover { background: rgb(31 27 22 / .11); }
 .pill.is-interactive:active { transform: scale(.96); transition-duration: .12s; transition-timing-function: var(--out); }
+/* Once fitted, the shape is a layer behind the word, sized from the ink (fitPill), so it can be taller than the line. */
+.pill.is-fit { padding-top: 0; padding-bottom: 0; position: relative; isolation: isolate; background: transparent; }
+.pill.is-fit.is-interactive:hover { background: transparent; }
+.pill.is-fit::before {
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: var(--pill-top, 0); bottom: var(--pill-bottom, 0);
+  border-radius: 999px; background: var(--pill); transition: background .25s var(--out);
+}
+.pill.is-fit.is-interactive:hover::before { background: rgb(31 27 22 / .11); }
 .sentence .w.tok .gly, .sentence .w .mark-slot.plain svg { color: var(--ink); }
 
 /* ---------- 1. Hero ---------- */
