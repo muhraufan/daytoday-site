@@ -557,7 +557,7 @@ img, svg, canvas { display: block; }
 /* The footer sits on the closing sky, which can be any of the seven weathers, so every line stays
    near full ink (or near white on rainy and stormy) to keep at least 4.5:1 on the sky behind it. */
 .footer-line { margin: 0; color: rgb(31 27 22 / .84); font-weight: 500; }
-.footer-links { display: flex; gap: 22px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .footer-links a {
   display: inline-flex; align-items: center; min-height: 44px;
   color: var(--ink); font-weight: 600; font-size: 15px;
@@ -618,6 +618,34 @@ img, svg, canvas { display: block; }
   .sentence-hero { min-height: 4.5em; }
   .popover { left: 16px !important; }
 }
+
+/* ---------- Text pages: privacy and support ---------- */
+
+.doc-nav { position: static; }
+.nav-links a[aria-current="page"] { color: var(--ink); }
+.doc {
+  max-width: calc(680px + 2 * var(--gutter)); margin: 0 auto;
+  padding: clamp(40px, 9vw, 96px) var(--gutter) 72px;
+}
+.doc h1 { margin: 0; font: 700 clamp(40px, 7vw, 64px)/1.05 "Jakarta"; letter-spacing: -0.035em; text-wrap: balance; }
+.doc-meta { margin: 14px 0 0; font-size: 15px; color: var(--meta); }
+.doc-lead { margin: 32px 0 0; font: 600 clamp(20px, 2.6vw, 24px)/1.45 "Jakarta"; letter-spacing: -0.015em; text-wrap: pretty; }
+.doc h2 { margin: 56px 0 0; font: 700 24px/1.25 "Jakarta"; letter-spacing: -0.02em; text-wrap: balance; }
+.doc h3 { margin: 32px 0 0; font: 700 18px/1.35 "Jakarta"; letter-spacing: -0.01em; }
+.doc p, .doc ul { margin: 12px 0 0; text-wrap: pretty; }
+.doc ul { padding-left: 1.2em; }
+.doc li + li { margin-top: 8px; }
+.doc li::marker { color: var(--ghost); }
+.doc strong { font-weight: 700; }
+.doc a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: rgb(31 27 22 / .3); text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
+.doc a:hover { text-decoration-color: currentColor; }
+.doc-path { font-weight: 600; white-space: nowrap; }
+.doc-mail {
+  display: inline-flex; align-items: center; min-height: 52px; margin-top: 20px; padding: 0 26px; border-radius: 999px;
+  background: var(--ink); color: var(--paper) !important; text-decoration: none !important; font: 700 16px/1 "Jakarta";
+}
+.doc-rule { border: 0; border-top: 1.5px dashed var(--rule); margin: 56px 0 0; }
+.doc + .footer { border-top: 1px solid rgb(31 27 22 / .06); }
 
 /* ---------- Reduced motion ---------- */
 
