@@ -1,6 +1,6 @@
-import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=f334a9dfa1";
-import { makeSky, makeBand } from "./sky.js?v=f334a9dfa1";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=f334a9dfa1";
+import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=21ed5b6764";
+import { makeSky, makeBand } from "./sky.js?v=21ed5b6764";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=21ed5b6764";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -290,7 +290,10 @@ onFeeling(() => { if (beat >= 0) setBeat(beat, { force: true }); });
 
 // Fit the phone to the screen.
 function fitPhone() {
-  const vh = innerHeight, vw = innerWidth;
+  // The stage's own height, not the window's: the stage is 100svh (the height with the browser's bars
+  // showing) and clips, so sizing to innerHeight, which grows when the bars hide, cut the phone off.
+  const stage = phoneWrap.offsetParent;
+  const vh = stage?.clientHeight || innerHeight, vw = innerWidth;
   // The steps sit on top of each other; give their box the tallest one's height.
   const stepsEl = $("[data-steps]");
   stepsEl.style.height = "";
@@ -302,7 +305,7 @@ function fitPhone() {
   } else {
     s = Math.min((vh - 110) / 880, 0.92);
   }
-  phoneWrap.style.setProperty("--s", Math.max(0.42, s).toFixed(4));
+  phoneWrap.style.setProperty("--s", Math.max(0.3, s).toFixed(4)); // small rather than cut off
 }
 // Phones resize as the address bar comes and goes; only refit on real changes.
 let fitted = [0, 0];
@@ -311,7 +314,9 @@ addEventListener("resize", () => {
 });
 fitted = [innerWidth, innerHeight];
 fitPhone();
-document.fonts.ready.then(fitPhone);
+// And whenever the copy above it changes height: when Jakarta loads (fonts.ready can resolve before it
+// has), the steps wrap differently and push the phone down.
+new ResizeObserver(() => fitPhone()).observe($(".story-copy"));
 
 // ---------- The band and Before ----------
 

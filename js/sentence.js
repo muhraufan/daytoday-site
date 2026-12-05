@@ -3,8 +3,8 @@
 // key, so when commas, "and" or the tense change, words already on screen glide
 // to their new places (FLIP), new ones settle in from below, and old ones fade.
 
-import { GLYPHS, STICKERS } from "../assets/art.js?v=f334a9dfa1";
-import { FEELING_GLYPH } from "./color.js?v=f334a9dfa1";
+import { GLYPHS, STICKERS } from "../assets/art.js?v=21ed5b6764";
+import { FEELING_GLYPH } from "./color.js?v=21ed5b6764";
 
 export const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -37,6 +37,7 @@ const PILL = {
   wordChev: 0.13,   // word → chevron
   edgeChev: 0.21,   // chevron → edge (small and centred, so it wants less)
   around: 0.14,     // ascender → top edge, and descender → bottom edge: centred on the lowercase body
+  clear: 0.08,      // the shape → the ink of the lines above and below
 };
 
 const inkCache = new Map();
@@ -114,7 +115,30 @@ export function fitPill(pill) {
     mark.remove();
   }
   pill.style.setProperty("--pill-top", em(base - ref.ascent - PILL.around));
-  pill.style.setProperty("--pill-bottom", em(lh - base - desc - PILL.around));
+  // From the pill's own height: as a <button> its box can be shorter than the line.
+  const boxH = pill.offsetHeight ? pill.offsetHeight / fs : lh;
+  pill.style.setProperty("--pill-bottom", em(boxH - base - desc - PILL.around));
+
+  // The shape is taller than the site's lines (1.256 em on a 1.1 line), so on its own it would touch the
+  // descenders of the line above and the ascenders of the line below (and, last in the sentence, the
+  // text after it). Margins give the pill's line just the room it needs, measured from baseline to
+  // baseline; every other line keeps its spacing. The line's own room either side of its baseline:
+  let up = (lh - (ref.fontAscent + ref.fontDescent)) / 2 + ref.fontAscent, down = lh - up;
+  const host = pill.closest(".w")?.parentNode;
+  if (host && pill.offsetHeight) {
+    // Measured from a plain word in the same line, as the browser lays it out.
+    const probe = document.createElement("span");
+    probe.style.cssText = "display:inline-block;position:relative;visibility:hidden;white-space:nowrap";
+    probe.innerHTML = 'x<span style="display:inline-block;width:0;height:0;vertical-align:baseline"></span>';
+    host.appendChild(probe);
+    up = probe.lastChild.offsetTop / fs;
+    down = probe.offsetHeight / fs - up;
+    probe.remove();
+  }
+  const reach = ref.ascent + desc + PILL.around + PILL.clear; // baseline to the neighbour's ink, past the shape
+  const boxDown = boxH - base;
+  pill.style.marginTop = em(Math.max(0, reach - down - base));
+  pill.style.marginBottom = em(Math.max(0, reach - up - boxDown));
 
   // The glyph's ink and the chevron on the pill's middle line.
   const centre = (svg, cy) => {
