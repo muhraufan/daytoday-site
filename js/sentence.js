@@ -25,6 +25,99 @@ export function stickerSVG(name, cls = "stk") {
   return `<svg class="${cls}" viewBox="0 0 24 24" style="--tilt:${s.tilt}deg" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round">${s.svg}</g></svg>`;
 }
 
+// --- The feeling pill, spaced by its ink --------------------------------------
+// The pill holds a weather glyph (or nothing), the word and a chevron. Spacing by boxes alone looks off:
+// the glyphs sit in their 24-unit squares with different margins, a "y" reaches past its letter's width,
+// and the round ends curve in at the top, so a tall stem looks closer to the edge than the small chevron
+// at mid-height does. So each pill measures its ink and sets every gap from that. All values in em.
+const PILL = {
+  edgeText: 0.3,    // edge → a word's first stroke (tall stems want more room)
+  edgeGlyph: 0.25,  // edge → the weather glyph
+  glyphWord: 0.15,  // glyph → word
+  wordChev: 0.13,   // word → chevron
+  edgeChev: 0.21,   // chevron → edge (small and centred, so it wants less)
+  around: 0.29,     // ascender → top edge, and baseline → bottom edge: room for any descender
+};
+
+const inkCache = new Map();
+function ink(font, text) {
+  const k = `${font}|${text}`;
+  if (!inkCache.has(k)) {
+    const c = (ink.ctx ||= document.createElement("canvas").getContext("2d"));
+    c.font = font;
+    const m = c.measureText(text);
+    inkCache.set(k, {
+      left: -m.actualBoundingBoxLeft / 100,               // where the ink starts, from the origin
+      right: (m.actualBoundingBoxRight - m.width) / 100,   // how far the ink runs past the advance
+      ascent: m.actualBoundingBoxAscent / 100,
+      fontAscent: m.fontBoundingBoxAscent / 100,
+      fontDescent: m.fontBoundingBoxDescent / 100,
+    });
+  }
+  return inkCache.get(k);
+}
+
+// Crops an inline svg to its drawn width (keeping its height and scale). Returns the path's vertical
+// centre in viewBox units, for lining the chevron up with the pill's middle.
+function cropToInk(svg) {
+  const path = svg.querySelector("path");
+  if (!path) return 12;
+  const b = path.getBBox();
+  const pad = (parseFloat(path.getAttribute("stroke-width")) || 0) / 2;
+  const x = b.x - pad, w = b.width + pad * 2;
+  svg.setAttribute("viewBox", `${x.toFixed(3)} 0 ${w.toFixed(3)} 24`);
+  svg.style.width = `${(w / 24) * (parseFloat(getComputedStyle(svg).height) / parseFloat(getComputedStyle(svg).fontSize))}em`;
+  return b.y + b.height / 2;
+}
+
+export function fitPill(pill) {
+  const cs = getComputedStyle(pill);
+  const fs = parseFloat(cs.fontSize);
+  const word = pill.querySelector(".pill-word");
+  if (!fs || !word || !pill.isConnected) return;
+  const font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+  const ls = (parseFloat(cs.letterSpacing) || 0) / fs;
+  const w = ink(font, word.textContent);
+  const ref = ink(font, "dhklbt");
+  const em = (v) => `${v.toFixed(3)}em`;
+
+  const glyph = pill.querySelector(":scope > .gly");
+  const chevBox = pill.querySelector(".chev");
+  const chev = chevBox && chevBox.getClientRects().length ? chevBox.querySelector("svg") : null;
+  if (glyph) cropToInk(glyph);
+  const overhang = w.right - ls; // ink past the word's box (its box includes the last letter's spacing)
+
+  // Across.
+  pill.style.paddingLeft = em(glyph ? PILL.edgeGlyph : PILL.edgeText - w.left);
+  if (glyph) glyph.style.marginRight = em(PILL.glyphWord - w.left);
+  if (chev) chevBox.style.marginLeft = em(PILL.wordChev + overhang);
+  // No chevron (the link preview): mirror the left edge, so the ink sits evenly.
+  pill.style.paddingRight = em(chev ? PILL.edgeChev : (glyph ? PILL.edgeGlyph : PILL.edgeText) + overhang);
+
+  // Up and down: the same room above the ascender as below the baseline. Negative margins give the
+  // extra height back, so the line keeps the height it would have without the pill.
+  const lh = parseFloat(cs.lineHeight) / fs || 1.1;
+  const base = (lh - (ref.fontAscent + ref.fontDescent)) / 2 + ref.fontAscent; // baseline, from the box top
+  const top = PILL.around + ref.ascent - base;
+  const bottom = PILL.around - (lh - base);
+  pill.style.paddingTop = em(top); pill.style.marginTop = em(-top);
+  pill.style.paddingBottom = em(bottom); pill.style.marginBottom = em(-bottom);
+
+  // The chevron on the pill's middle line, which is half the ascender above the baseline.
+  if (chev) {
+    const cy = cropToInk(chev);
+    const h = parseFloat(getComputedStyle(chev).height) / fs;
+    chev.style.verticalAlign = em(ref.ascent / 2 - ((24 - cy) / 24) * h);
+  }
+}
+
+// Measured with the real font: re-fit once Jakarta has loaded. (fonts.ready alone can resolve before
+// the font has even started loading, which left the first pill measured in the fallback font.)
+const sentences = new Set();
+const refit = () => { inkCache.clear(); sentences.forEach((s) => s.fitPills()); };
+document.fonts?.load('600 1em "Jakarta"', "how?").then(refit, () => {});
+document.fonts?.addEventListener("loadingdone", refit);
+
 // A spring as a CSS linear() easing: duration 0.42 s, bounce 0.12 (Animation.settle).
 function springEasing(bounce = 0.12, steps = 40) {
   const zeta = 1 - bounce, omega = 2 * Math.PI / 0.42 * 1.0;
@@ -145,6 +238,7 @@ export class Sentence {
     this.el.classList.add("sentence-flow");
     this.nodes = new Map();
     this.onPill = onPill;
+    sentences.add(this);
     el.addEventListener("click", (e) => {
       const pill = e.target.closest(".pill.is-interactive");
       if (pill && this.onPill) this.onPill(pill, e);
@@ -168,6 +262,8 @@ export class Sentence {
     const cont = w.strikeCount && w.strikeIndex < w.strikeCount - 1 ? " cont" : "";
     return `${pre}<span class="t">${w.text}<i class="strike${cont}"></i></span>${p}`;
   }
+
+  fitPills() { this.el.querySelectorAll(".pill").forEach(fitPill); }
 
   /** Renders a new state, animating from the current one. */
   render(state, { instant = false, stagger = 0 } = {}) {
@@ -249,6 +345,7 @@ export class Sentence {
       el.insertBefore(n, cursor);
     }
     frag.forEach((n, i) => { if (i < frag.length - 1) n.after(document.createTextNode(" ")); });
+    this.fitPills();
 
     if (!animate) return;
 

@@ -1,6 +1,7 @@
 // The app's live sky (SkyView: a 4 × 3 mesh gradient that drifts, fades out
 // towards the top and carries a fine grain) and the foil sweep band
-// (Sweep.metal, itself a port of glimm's band, MIT), as WebGL2 shaders.
+// (Sweep.metal, itself a port of glimm's band: https://glimm.dev, MIT licence,
+// Copyright (c) 2026 Noman Ijaz - iamnoman.com), as WebGL2 shaders.
 
 import { meshColors, toLab, toned, toneAt, bandColors } from "./color.js";
 

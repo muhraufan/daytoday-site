@@ -155,14 +155,17 @@ img, svg, canvas { display: block; }
 
 .pill {
   display: inline-block; font: inherit; letter-spacing: inherit; color: inherit;
-  margin: 0; border: 0; padding: .03em .3em .07em .24em; border-radius: 999px;
+  margin: 0; border: 0; padding: .03em .24em .07em .24em; border-radius: 999px;
   background: var(--pill); line-height: inherit;
   -webkit-tap-highlight-color: transparent;
 }
 .has-pill > .punct { margin-left: -.1em; }
-.pill .gly { display: inline-block; width: .74em; height: .74em; vertical-align: -0.04em; margin-right: .16em; }
+/* Gaps and height are set from the ink by fitPill() in sentence.js; these are the fallback. */
+.pill:focus-visible { border-radius: 999px; }
+/* The weather glyph before the word. The chevron's svg also has class gly, so it's reset below. */
+.pill > .gly { display: inline-block; width: .74em; height: .74em; vertical-align: -0.04em; margin-right: .16em; }
 .pill .chev { display: inline-block; color: var(--lead); margin-left: .14em; }
-.pill .chev svg { width: .42em; height: .42em; display: inline-block; vertical-align: .08em; }
+.pill .chev svg { width: .42em; height: .42em; display: inline-block; margin: 0; vertical-align: .14em; }
 .pill.is-interactive { cursor: pointer; transition: background .25s var(--out), transform .3s cubic-bezier(.34, 1.4, .64, 1); }
 .pill.is-interactive:hover { background: rgb(31 27 22 / .11); }
 .pill.is-interactive:active { transform: scale(.96); transition-duration: .12s; transition-timing-function: var(--out); }
@@ -499,6 +502,43 @@ img, svg, canvas { display: block; }
 .closing .body-lg { max-width: 28em; }
 .closing .hero-actions { margin-top: 34px; }
 
+/* The beta form: one white pill holding the field and the button. */
+.join { margin-top: 34px; max-width: 480px; }
+.join-field {
+  position: relative; display: flex; align-items: center; gap: 6px;
+  height: 60px; padding: 6px 6px 6px 22px; border-radius: 999px;
+  background: #fff; box-shadow: var(--warm-shadow), inset 0 0 0 1px rgb(31 27 22 / .08);
+  transition: box-shadow .3s var(--out);
+}
+.join-field:focus-within { box-shadow: var(--warm-shadow), inset 0 0 0 2px var(--ink); }
+.join-field input {
+  flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; background: none; outline: none;
+  font: 500 17px/1 "Jakarta"; color: var(--ink);
+}
+.join-field input::placeholder { color: var(--ghost); }
+.join-field .capsule { height: 48px; padding: 0 22px; background: var(--ink); color: #fff; box-shadow: none; cursor: pointer; border: 0; flex: none; }
+.join-field .capsule:hover { box-shadow: 0 8px 20px rgb(31 27 22 / .22); }
+.join-field .capsule:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.join.is-sending .capsule { opacity: .6; pointer-events: none; }
+.join-done {
+  position: absolute; inset: 0; margin: 0; display: flex; align-items: center; padding: 0 24px;
+  font: 700 17px/1 "Jakarta"; opacity: 0; pointer-events: none;
+  transition: opacity .3s var(--out) .12s;
+}
+.join-field input, .join-field .capsule { transition: opacity .2s var(--out), transform .32s cubic-bezier(.34, 1.4, .64, 1), box-shadow .3s var(--out); }
+.join.is-done .join-field input, .join.is-done .join-field .capsule { opacity: 0; pointer-events: none; }
+.join.is-done .join-done { opacity: 1; }
+.join.is-done .join-field { box-shadow: var(--warm-shadow), inset 0 0 0 1px rgb(31 27 22 / .08); }
+.join-done:focus { outline: none; }
+.join-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.join-note { margin: 14px 0 0 22px; font: 500 14px/1.45 "Jakarta"; color: var(--meta); text-wrap: pretty; }
+.join-note.is-error { color: var(--ink); font-weight: 700; }
+@media (max-width: 480px) {
+  .join-field { height: 56px; padding-left: 18px; }
+  .join-field .capsule { height: 44px; padding: 0 16px; font-size: 14px; }
+  .join-note { margin-left: 18px; }
+}
+
 /* ---------- Footer ---------- */
 
 .footer {
@@ -506,16 +546,32 @@ img, svg, canvas { display: block; }
   padding: 36px var(--gutter) 44px; max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto;
   position: relative; z-index: 1;
 }
-.footer.on-dark { color: #fff; }
-.footer.on-dark .footer-line, .footer.on-dark .footer-links a, .footer.on-dark .footer-small a { color: rgb(255 255 255 / .8); }
-.footer.on-dark .footer-small { color: rgb(255 255 255 / .6); }
-.footer.on-dark .footer-links a:hover { color: #fff; }
-.footer-line { margin: 0; color: var(--meta); font-weight: 500; }
+/* The footer sits on the closing sky, which can be any of the seven weathers, so every line stays
+   near full ink (or near white on rainy and stormy) to keep at least 4.5:1 on the sky behind it. */
+.footer-line { margin: 0; color: rgb(31 27 22 / .84); font-weight: 500; }
 .footer-links { display: flex; gap: 22px; }
-.footer-links a { color: var(--meta); text-decoration: none; font-weight: 600; font-size: 15px; }
-.footer-links a:hover { color: var(--ink); }
-.footer-small { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; color: var(--ghost); }
-.footer-small a { color: var(--meta); }
+.footer-links a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--ink); font-weight: 600; font-size: 15px;
+  text-decoration: underline; text-decoration-color: rgb(31 27 22 / .3); text-decoration-thickness: 1.5px; text-underline-offset: .25em;
+  transition: text-decoration-color .2s var(--out);
+}
+.footer-links a:hover { text-decoration-color: currentColor; }
+.footer-small { grid-column: 1 / -1; margin: 2px 0 0; font-size: 14px; color: rgb(31 27 22 / .8); }
+.footer-small a { color: inherit; text-underline-offset: .2em; padding: 12px 0; }
+/* Rainy and stormy skies run from deep blue to light teal under the footer, too light in places for
+   white text. A soft wash, faded in from the top, keeps white at 4.5:1 or more. */
+.footer::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw);
+  background: linear-gradient(180deg, rgb(12 16 34 / 0) 0%, rgb(12 16 34 / .34) 32%, rgb(12 16 34 / .38) 100%);
+  opacity: 0; transition: opacity .6s var(--out); pointer-events: none;
+}
+.footer.on-dark::before { opacity: 1; }
+.footer.on-dark { color: #fff; }
+.footer.on-dark .footer-line, .footer.on-dark .footer-small { color: rgb(255 255 255 / .9); }
+.footer.on-dark .footer-links a { color: #fff; text-decoration-color: rgb(255 255 255 / .45); }
+.footer.on-dark .footer-links a:hover { text-decoration-color: #fff; }
+.footer.on-dark :focus-visible { outline-color: #fff; }
 
 /* ---------- Smaller screens ---------- */
 
