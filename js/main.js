@@ -1,6 +1,6 @@
-import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=21ed5b6764";
-import { makeSky, makeBand } from "./sky.js?v=21ed5b6764";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=21ed5b6764";
+import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=5b3532c2d6";
+import { makeSky, makeBand } from "./sky.js?v=5b3532c2d6";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=5b3532c2d6";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -289,11 +289,13 @@ function setBeat(b, { force = false } = {}) {
 onFeeling(() => { if (beat >= 0) setBeat(beat, { force: true }); });
 
 // Fit the phone to the screen.
+const svhProbe = document.createElement("div");
+svhProbe.style.cssText = "position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+document.body.append(svhProbe);
 function fitPhone() {
-  // The stage's own height, not the window's: the stage is 100svh (the height with the browser's bars
-  // showing) and clips, so sizing to innerHeight, which grows when the bars hide, cut the phone off.
-  const stage = phoneWrap.offsetParent;
-  const vh = stage?.clientHeight || innerHeight, vw = innerWidth;
+  // The screen's height with the browser's bars showing (100svh), so the phone is whole either way.
+  // innerHeight grows when the bars hide, and a phone sized to it ran past the bottom.
+  const vh = svhProbe.offsetHeight || innerHeight, vw = innerWidth;
   // The steps sit on top of each other; give their box the tallest one's height.
   const stepsEl = $("[data-steps]");
   stepsEl.style.height = "";

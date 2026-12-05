@@ -259,7 +259,9 @@ img, svg, canvas { display: block; }
 
 .story { position: relative; z-index: 4; margin-top: -100vh; background: var(--paper); height: calc(var(--beats, 12) * 52vh + 240vh); }
 .story-stage {
-  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  /* As tall as the screen with the browser's bars hidden (lvh), so the clip edge never shows above the
+     screen's bottom and cuts the phone's shadow. The phone itself is sized to fit 100svh (fitPhone). */
+  position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 6vw, 110px);
   padding: 76px var(--gutter) 24px; max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto;
   transform-origin: 50% 0;
