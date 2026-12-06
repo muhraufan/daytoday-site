@@ -1,6 +1,6 @@
-import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=aa6475a74f";
-import { makeSky, makeBand } from "./sky.js?v=aa6475a74f";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=aa6475a74f";
+import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=157e8b1f9b";
+import { makeSky, makeBand } from "./sky.js?v=157e8b1f9b";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=157e8b1f9b";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
