@@ -1,6 +1,6 @@
-import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=3f5cbeeded";
-import { makeSky, makeBand } from "./sky.js?v=3f5cbeeded";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=3f5cbeeded";
+import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=d553659e78";
+import { makeSky, makeBand } from "./sky.js?v=d553659e78";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=d553659e78";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -474,7 +474,7 @@ function renderCalendar() {
       const n = d.date.getDate();
       const delay = `--d:${(idx++ * 0.012).toFixed(3)}s`;
       const label = d.date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-      if (d.quiet) { html += `<span class="cell quiet" style="${delay}" aria-label="${label}, a quiet day"><span class="n">${n}</span></span>`; continue; }
+      if (d.quiet) { html += `<span class="cell quiet" style="${delay}" aria-label="${label}, no sentence"><span class="n">${n}</span></span>`; continue; }
       const f = d.today ? page.feeling : d.morning;
       const bg = d.today ? swatch(page.feeling) : swatch(d.morning, d.evening);
       html += `<button type="button" class="cell written${d.today ? " today" : ""}${isDark(f) ? " dark" : ""}" style="${delay};background:${bg}" data-i="${days.indexOf(d)}" aria-label="${label}${d.today ? ", today" : `, ${d.morning}${d.evening && d.evening !== d.morning ? ` to ${d.evening}` : ""}`}"><span class="n">${n}</span></button>`;

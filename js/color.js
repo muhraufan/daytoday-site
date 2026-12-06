@@ -6,8 +6,8 @@ const hex = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) /
 export const FEELINGS = ["sunny", "clear", "cloudy", "hazy", "snowy", "rainy", "stormy"];
 
 export const MEANING = {
-  sunny: "bright, energised", clear: "calm, steady", cloudy: "neutral, meh", hazy: "foggy, tired",
-  snowy: "slow, quiet", rainy: "low, sad", stormy: "overwhelmed",
+  sunny: "bright, energised", clear: "steady, settled", cloudy: "neutral, meh", hazy: "foggy, tired",
+  snowy: "slow, still", rainy: "low, sad", stormy: "overwhelmed",
 };
 
 export const FEELING_GLYPH = {
