@@ -320,10 +320,6 @@ img, svg, canvas { display: block; }
 .reflection .typed:not(:empty)::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.12em; background: var(--ink); animation: caret 1s steps(1) infinite; }
 .reflection.is-settled .typed::after { display: none; }
 @keyframes caret { 50% { opacity: 0; } }
-.ending { margin: 16px 0 0; font: 600 19px/27px "Jakarta"; letter-spacing: -0.01em; color: var(--lead); }
-.ending .pill { color: var(--ink); }
-.ending .chev svg { display: inline-block; width: 9px; height: 9px; vertical-align: 2px; }
-.ending > .chev { display: inline-block; margin-left: 2px; }
 .add {
   position: absolute; left: 50%; bottom: 34px; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%;
   background: #fff; display: grid; place-items: center; z-index: 3;

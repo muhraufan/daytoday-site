@@ -1,6 +1,6 @@
-import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=11d9db54df";
-import { makeSky, makeBand } from "./sky.js?v=11d9db54df";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=11d9db54df";
+import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=3f5cbeeded";
+import { makeSky, makeBand } from "./sky.js?v=3f5cbeeded";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=3f5cbeeded";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -196,6 +196,7 @@ function storyState(b) {
     })),
     remembers: REMS.slice(0, clamp(b - 4, 0, 2)),
     past: b >= 11,
+    asksEnding: b === 9,
     ending: b >= 10 ? endingFor(f) : null,
   };
 }
@@ -225,16 +226,6 @@ function typeReflection(on, settled) {
     typedEl.textContent = REFLECTION.slice(0, i);
     if (i >= REFLECTION.length) { clearInterval(typing); typing = null; }
   }, 34);
-}
-
-function renderEnding(b) {
-  const el = $("[data-phone-ending]");
-  if (b >= 10) {
-    const e = endingFor(page.feeling);
-    el.innerHTML = `Ended <span class="pill">${glyphSVG(FEELING_GLYPH[e])}<span class="pill-word">${e}</span><span class="chev">${glyphSVG("chevronDown", 2.6)}</span></span>`;
-  } else {
-    el.innerHTML = `How did today end? <span class="chev">${glyphSVG("chevronDown", 2.6)}</span>`;
-  }
 }
 
 let pickerTimer = null;
@@ -273,7 +264,6 @@ function setBeat(b, { force = false } = {}) {
   $("[data-phone-rule]").classList.toggle("is-hidden", !(b >= 9 && b < 11));
   $("[data-phone-evening]").classList.toggle("is-hidden", !(b >= 9 && b < 11));
   typeReflection(b >= 9 && b < 11, b >= 10);
-  renderEnding(b);
   $(".add", phone).classList.toggle("is-hidden", b === 0 || b >= 11);
 
   // The sky

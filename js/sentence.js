@@ -3,8 +3,8 @@
 // key, so when commas, "and" or the tense change, words already on screen glide
 // to their new places (FLIP), new ones settle in from below, and old ones fade.
 
-import { GLYPHS, STICKERS } from "../assets/art.js?v=11d9db54df";
-import { FEELING_GLYPH } from "./color.js?v=11d9db54df";
+import { GLYPHS, STICKERS } from "../assets/art.js?v=3f5cbeeded";
+import { FEELING_GLYPH } from "./color.js?v=3f5cbeeded";
 
 export const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -189,7 +189,7 @@ const words = (s) => s.split(" ").filter(Boolean);
 
 /**
  * state: {
- *   feeling, ending, past, ask,
+ *   feeling, ending, asksEnding, past, ask,
  *   intentions: [{ id, text, glyph, done }], remembers: [{ id, text, glyph, time }],
  *   pill: true to show the feeling as a tappable pill
  * }
@@ -245,9 +245,15 @@ export function compose(state) {
     punct(".");
   }
 
-  if (state.past && state.ending) {
+  // Ending. In the evening the sentence asks ("Ended how?"), as the app does; once
+  // chosen it reads the same today and in the past, so the words stay put.
+  if (state.ending) {
     lead("ended", "Ended");
     out.push({ key: `endword`, kind: "word", glyph: FEELING_GLYPH[state.ending], text: state.ending });
+    punct(".");
+  } else if (state.asksEnding) {
+    lead("ended", "Ended");
+    out.push({ key: `endpill`, kind: "pill", feeling: null, interactive: false });
     punct(".");
   }
   return out;
