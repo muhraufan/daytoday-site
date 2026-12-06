@@ -3,8 +3,8 @@
 // key, so when commas, "and" or the tense change, words already on screen glide
 // to their new places (FLIP), new ones settle in from below, and old ones fade.
 
-import { GLYPHS, STICKERS } from "../assets/art.js?v=6cea4f4cd8";
-import { FEELING_GLYPH } from "./color.js?v=6cea4f4cd8";
+import { GLYPHS, STICKERS } from "../assets/art.js?v=aa6475a74f";
+import { FEELING_GLYPH } from "./color.js?v=aa6475a74f";
 
 export const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -38,6 +38,7 @@ const PILL = {
   edgeChev: 0.21,   // chevron → edge (small and centred, so it wants less)
   around: 0.14,     // ascender → top edge, and descender → bottom edge: centred on the lowercase body
   clear: 0.08,      // the shape → the ink of the lines above and below
+  corner: 0.18,     // a tall first or last letter's corner → the round end's curve
 };
 
 const inkCache = new Map();
@@ -82,8 +83,24 @@ export function fitPill(pill) {
   const w = ink(font, word.textContent);
   const ref = ink(font, "dhklbt");
   const desc = ink(font, "gjpqy").descent;
-  const middle = (ref.ascent - desc) / 2; // the pill's middle, above the baseline
   const em = (v) => `${v.toFixed(3)}em`;
+
+  // Every word's shape is the same height: ascender to descender, with room either side. It's centred on
+  // the lowercase body, or on the word's own ink where that sits higher: a word with no descender ("how?",
+  // "clear") would otherwise have all the spare room below its baseline and its ascenders near the top.
+  const H = ref.ascent + desc + 2 * PILL.around;
+  const middle = Math.max((ref.ascent - desc) / 2, (w.ascent - w.descent) / 2); // above the baseline
+  const top = middle + H / 2, bottom = H / 2 - middle; // the shape's edges, from the baseline
+
+  // The ends are round, so a tall letter's corner meets the curve long before its stem meets the edge.
+  // Room from the edge to a letter's ink: at least `min`, and enough to keep its corners `corner` clear.
+  const R = H / 2;
+  const edge = (letter, min) => {
+    const k = ink(font, letter);
+    const dy = Math.max(k.ascent - middle, middle + k.descent), r = R - PILL.corner;
+    return Math.max(min, r > dy ? R - Math.sqrt(r * r - dy * dy) : R);
+  };
+  const text = [...word.textContent.trim()];
 
   const glyph = pill.querySelector(":scope > .gly");
   const chevBox = pill.querySelector(".chev");
@@ -92,16 +109,16 @@ export function fitPill(pill) {
   const overhang = w.right - ls; // ink past the word's box (its box includes the last letter's spacing)
 
   // Across.
-  pill.style.paddingLeft = em(glyph ? PILL.edgeGlyph : PILL.edgeText - w.left);
+  pill.style.paddingLeft = em(glyph ? PILL.edgeGlyph : edge(text[0], PILL.edgeText) - w.left);
   if (glyph) glyph.style.marginRight = em(PILL.glyphWord - w.left);
   if (chev) chevBox.style.marginLeft = em(PILL.wordChev + overhang);
   // No chevron (the link preview): mirror the left edge, so the ink sits evenly.
-  pill.style.paddingRight = em(chev ? PILL.edgeChev : (glyph ? PILL.edgeGlyph : PILL.edgeText) + overhang);
+  pill.style.paddingRight = em(chev ? PILL.edgeChev : edge(text.at(-1), glyph ? PILL.edgeGlyph : PILL.edgeText) + overhang);
 
-  // Up and down, as in the app (FeelingPill): the same room above the ascender as below the descender,
-  // so every weather's pill is the same shape, centred on the lowercase letters. Room below the baseline
-  // instead (the first rule) left short words like "sunny" sitting low. The shape is drawn by ::before,
-  // which can reach past the line where padding can't, so the line keeps its own height.
+  // Up and down: the shape from `top` and `bottom` above (every pill the same height, as in the app's
+  // FeelingPill). Room below the baseline instead (the first rule) left short words like "sunny" sitting
+  // low. The shape is drawn by ::before, which can reach past the line where padding can't, so the line
+  // keeps its own height.
   const lh = parseFloat(cs.lineHeight) / fs || 1.1;
   pill.classList.add("is-fit");
   // The baseline, from the box top: measured with an empty marker where it can be, else from the font.
@@ -114,10 +131,10 @@ export function fitPill(pill) {
     if (mark.offsetParent === pill) base = mark.offsetTop / fs; // .is-fit is position: relative
     mark.remove();
   }
-  pill.style.setProperty("--pill-top", em(base - ref.ascent - PILL.around));
+  pill.style.setProperty("--pill-top", em(base - top));
   // From the pill's own height: as a <button> its box can be shorter than the line.
   const boxH = pill.offsetHeight ? pill.offsetHeight / fs : lh;
-  pill.style.setProperty("--pill-bottom", em(boxH - base - desc - PILL.around));
+  pill.style.setProperty("--pill-bottom", em(boxH - base - bottom));
 
   // The shape is taller than the site's lines (1.256 em on a 1.1 line), so on its own it would touch the
   // descenders of the line above and the ascenders of the line below (and, last in the sentence, the
@@ -135,10 +152,11 @@ export function fitPill(pill) {
     down = probe.offsetHeight / fs - up;
     probe.remove();
   }
-  const reach = ref.ascent + desc + PILL.around + PILL.clear; // baseline to the neighbour's ink, past the shape
+  // Baseline to the neighbouring line's ink, past the shape: its descenders above, its ascenders below.
+  const reachUp = top + PILL.clear + desc, reachDown = bottom + PILL.clear + ref.ascent;
   const boxDown = boxH - base;
-  pill.style.marginTop = em(Math.max(0, reach - down - base));
-  pill.style.marginBottom = em(Math.max(0, reach - up - boxDown));
+  pill.style.marginTop = em(Math.max(0, reachUp - down - base));
+  pill.style.marginBottom = em(Math.max(0, reachDown - up - boxDown));
 
   // The glyph's ink and the chevron on the pill's middle line.
   const centre = (svg, cy) => {
