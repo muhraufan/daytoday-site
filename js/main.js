@@ -1,6 +1,6 @@
-import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=157e8b1f9b";
-import { makeSky, makeBand } from "./sky.js?v=157e8b1f9b";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=157e8b1f9b";
+import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=3b84773168";
+import { makeSky, makeBand } from "./sky.js?v=3b84773168";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=3b84773168";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -65,7 +65,15 @@ function pickWeather(anchor, { title, current, choose }) {
   el.setAttribute("aria-label", title);
   el.innerHTML = `<p class="popover-title">${title}</p><div class="grid7${current ? " dimmed" : ""}" role="listbox">${weatherGrid(current)}</div>`;
   document.body.appendChild(el);
-  const r = anchor.getBoundingClientRect();
+  // Place it from the pill's drawn shape (its ::before), which reaches past the
+  // pill's box, so it never touches the pill. Scaled for a transformed sentence.
+  const box = anchor.getBoundingClientRect();
+  const shape = getComputedStyle(anchor, "::before");
+  const k = anchor.offsetHeight ? box.height / anchor.offsetHeight : 1;
+  const r = {
+    left: box.left, width: box.width,
+    bottom: box.bottom - (parseFloat(shape.bottom) || 0) * k,
+  };
   const w = el.offsetWidth;
   const left = clamp(r.left + scrollX - 12, 16 + scrollX, innerWidth - w - 16 + scrollX);
   el.style.left = `${left}px`;
