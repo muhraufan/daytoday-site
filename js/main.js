@@ -1,6 +1,6 @@
-import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=3b84773168";
-import { makeSky, makeBand } from "./sky.js?v=3b84773168";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=3b84773168";
+import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=fe97468c07";
+import { makeSky, makeBand } from "./sky.js?v=fe97468c07";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=fe97468c07";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -658,18 +658,7 @@ footerOn(page.feeling);
 new ResizeObserver(() => closingEl.style.setProperty("--foot-h", `${footer.offsetHeight}px`)).observe(footer);
 
 // ---------- In-page links ----------
-// Every "#…" link glides to its section (a jump with Reduce Motion). "Join the beta" then puts the cursor in
-// the email field, on devices with a mouse only, so a phone's keyboard doesn't cover the form.
-
-function whenScrollStops(done) {
-  let last = -1, still = 0;
-  const tick = () => {
-    if (Math.abs(scrollY - last) < 1) still++; else still = 0;
-    last = scrollY;
-    if (still >= 6) done(); else requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-}
+// Every "#…" link glides to its section (a jump with Reduce Motion).
 document.addEventListener("click", (e) => {
   const link = e.target.closest('a[href^="#"]:not(.skip)');
   if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -682,57 +671,6 @@ document.addEventListener("click", (e) => {
   const top = id === "top" ? 0 : target.getBoundingClientRect().top + scrollY - (id === "get" ? 0 : pad);
   scrollTo({ top, behavior: reduceMotion.matches ? "instant" : "smooth" });
   history.replaceState(null, "", `#${id}`);
-  if (link.hasAttribute("data-join-link") && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    whenScrollStops(() => joinForm.classList.contains("is-done") || joinForm.elements.email.focus({ preventScroll: true }));
-  }
-});
-
-// ---------- The beta list ----------
-// Posts to the Worker in server/ (daytoday.muhraufan.com/api/*). Anywhere else, such as the local
-// preview, it uses `wrangler dev` on port 8787.
-
-const joinForm = $("[data-join]");
-const joinNote = $("[data-join-note]");
-const JOIN_API = /(^|\.)muhraufan\.com$/.test(location.hostname) ? "/api/join" : "http://localhost:8787/api/join";
-const JOIN_SAY = {
-  joined: "We’ll email you when the TestFlight beta opens.",
-  exists: "We’ll email you when the TestFlight beta opens.",
-  email: "That email doesn’t look right. Check it and try again.",
-  busy: "Too many tries from here. Try again in an hour.",
-  failed: "Couldn’t reach the list. Check your connection and try again.",
-};
-function joinSay(key, error) {
-  joinNote.textContent = JOIN_SAY[key];
-  joinNote.classList.toggle("is-error", Boolean(error));
-}
-joinForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (joinForm.classList.contains("is-sending") || joinForm.classList.contains("is-done")) return;
-  const input = joinForm.elements.email;
-  const email = input.value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { joinSay("email", true); input.focus(); return; }
-  joinForm.classList.add("is-sending");
-  let key = "failed";
-  try {
-    const res = await fetch(JOIN_API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, website: joinForm.elements.website.value, source: new URLSearchParams(location.search).get("ref") || "site" }),
-    });
-    const out = await res.json().catch(() => ({}));
-    key = out.status || out.error || "failed";
-  } catch { key = "failed"; }
-  joinForm.classList.remove("is-sending");
-  if (key === "joined" || key === "exists") {
-    const done = joinForm.querySelector(".join-done");
-    done.textContent = key === "joined" ? "You’re on the list." : "Already on the list.";
-    joinForm.classList.add("is-done");
-    done.removeAttribute("aria-hidden");
-    done.focus({ preventScroll: true });
-    joinSay(key);
-  } else {
-    joinSay(JOIN_SAY[key] ? key : "failed", true);
-  }
 });
 
 requestFrame();
