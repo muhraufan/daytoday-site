@@ -110,11 +110,53 @@ img, svg, canvas { display: block; }
 .brand-mark { width: 26px; height: 27px; overflow: visible; }
 .nav-links { display: flex; gap: 4px; margin-left: auto; }
 .nav-links a {
-  font: 600 14px/1 "Jakarta"; color: var(--meta); text-decoration: none; padding: 10px 12px; border-radius: 999px;
+  font: 600 14px/1 "Jakarta"; color: var(--meta); text-decoration: none; padding: 10px 12px; border-radius: 999px; white-space: nowrap;
   transition: color .2s, background .2s;
 }
 .nav-links a:hover { color: var(--ink); background: var(--pill); }
-@media (max-width: 760px) { .nav-links { display: none; } .nav .capsule { margin-left: auto; } }
+@media (max-width: 760px) { .nav-links { display: none; } .nav .capsule, .nav .lang { margin-left: auto; } .nav .lang + .capsule { margin-left: 0; } }
+
+/* The language switcher (web/tools/translate.mjs writes it): a <details> menu, each language in its own name. */
+.lang { position: relative; margin-left: -16px; }
+.nav .lang + .capsule { margin-left: -16px; }
+.lang-btn {
+  display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 10px 0 12px; border-radius: 999px;
+  font: 600 14px/1 "Jakarta"; color: var(--meta); cursor: pointer; list-style: none; user-select: none;
+  transition: color .2s, background .2s;
+}
+.lang-btn::-webkit-details-marker { display: none; }
+.lang-short { display: none; }
+@media (max-width: 480px) { .lang-long { display: none; } .lang-short { display: inline; } .nav { gap: 12px; } .lang-btn { padding: 0 6px 0 8px; } }
+.brand, .capsule, .lang-btn { white-space: nowrap; }
+.lang { flex: none; }
+.lang-btn svg { width: 14px; height: 14px; transition: transform .25s var(--out); }
+.lang-btn:hover, .lang[open] .lang-btn { color: var(--ink); background: var(--pill); }
+.lang[open] .lang-btn svg { transform: rotate(180deg); }
+.lang-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; min-width: 168px; margin: 0; padding: 6px; list-style: none;
+  border-radius: 18px; background: rgb(255 255 255 / .92);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3);
+  box-shadow: 0 1px 1px rgb(31 27 22 / .06), 0 18px 44px rgb(150 80 20 / .18), inset 0 0 0 1px rgb(31 27 22 / .07);
+  transform-origin: top right; animation: popIn .18s var(--out);
+}
+.lang-menu a {
+  display: block; padding: 11px 14px; border-radius: 12px; font: 600 15px/1.2 "Jakarta"; color: var(--meta); text-decoration: none;
+}
+.lang-menu a:hover { background: var(--pill); color: var(--ink); }
+.lang-menu a[aria-current] { color: var(--ink); }
+.lang-menu a[aria-current]::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: currentColor; vertical-align: .18em; }
+
+/* Japanese: Jakarta has no kana or kanji, so they come from the system's Japanese fonts (unicode-range
+   keeps Jakarta for Latin letters and digits). Japanese wants no negative tracking, a little more leading,
+   and proportional kana (palt) in big type. */
+@font-face { font-family: "Jakarta"; src: local("Hiragino Sans W4"), local("HiraginoSans-W4"), local("Hiragino Kaku Gothic ProN W3"), local("YuGothic-Medium"), local("Yu Gothic Medium"), local("Noto Sans JP Medium"), local("NotoSansJP-Medium"), local("Noto Sans CJK JP Medium"); font-weight: 500; unicode-range: U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF; }
+@font-face { font-family: "Jakarta"; src: local("Hiragino Sans W6"), local("HiraginoSans-W6"), local("Hiragino Kaku Gothic ProN W6"), local("YuGothic-Bold"), local("Yu Gothic Bold"), local("Noto Sans JP SemiBold"), local("NotoSansJP-SemiBold"), local("Noto Sans CJK JP Bold"); font-weight: 600; unicode-range: U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF; }
+@font-face { font-family: "Jakarta"; src: local("Hiragino Sans W7"), local("HiraginoSans-W7"), local("Hiragino Kaku Gothic ProN W6"), local("YuGothic-Bold"), local("Yu Gothic Bold"), local("Noto Sans JP Bold"), local("NotoSansJP-Bold"), local("Noto Sans CJK JP Bold"); font-weight: 700; unicode-range: U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF; }
+:lang(ja) body, :lang(ja) .sentence, :lang(ja) .display, :lang(ja) .step h2, :lang(ja) .doc h1, :lang(ja) .tenet h3,
+:lang(ja) .popover-title, :lang(ja) .wx-word, :lang(ja) .brand, :lang(ja) .reflection { letter-spacing: 0; }
+:lang(ja) .sentence, :lang(ja) .display, :lang(ja) .step h2, :lang(ja) .doc h1, :lang(ja) .tenet h3 { font-feature-settings: "palt"; line-break: strict; }
+:lang(ja) .reflection { font-style: normal; }
+:lang(ja) .body-lg, :lang(ja) .lede, :lang(ja) .step p:not(.eyebrow), :lang(ja) .doc p, :lang(ja) .doc li { line-height: 1.75; line-break: strict; }
 
 /* Mark intro: the horizon draws, the sun rises, the day before settles. */
 .brand-mark .mark-sun { transform-box: view-box; animation: sunrise 1s .15s var(--out) both; clip-path: inset(0 0 calc(100% - 312px) 0); }
@@ -250,6 +292,8 @@ img, svg, canvas { display: block; }
 @keyframes glyphPop { 35% { transform: scale(1.28) rotate(24deg); } }
 .wx-word { display: block; font: 700 18px/1.2 "Jakarta"; letter-spacing: -0.012em; }
 .wx-mean { display: block; font: 500 13px/1.3 "Jakarta"; color: var(--meta); white-space: nowrap; }
+/* Japanese meanings are wider: when the column is short, they wrap after their 、. */
+:lang(ja) .wx-mean { white-space: normal; word-break: keep-all; }
 @media (hover: hover) and (pointer: fine) { .wx:hover .wx-sw { transform: scale(1.04); } }
 .wx-sw { transition: transform .3s cubic-bezier(.34, 1.4, .64, 1); }
 .wx:active .wx-sw { transform: scale(.94); }
@@ -394,6 +438,8 @@ img, svg, canvas { display: block; }
 .reflection-past:empty { display: none; }
 .reflection-past::before { content: "“"; }
 .reflection-past::after { content: "”"; }
+:lang(ja) .reflection-past::before { content: "「"; }
+:lang(ja) .reflection-past::after { content: "」"; }
 .lookback { margin-top: 24px; }
 .lookback:empty { display: none; }
 .lookback h4 { margin: 0 0 6px; font: 700 13px/16px "Jakarta"; color: var(--ink); }
@@ -622,3 +668,9 @@ img, svg, canvas { display: block; }
   .picker { transform: none; opacity: 0; transition: opacity .2s; }
   .picker.is-up { opacity: 1; }
 }
+:lang(ja) .doc-path { white-space: normal; }
+.nw { white-space: nowrap; }
+/* Short display text in Japanese breaks between phrases (Chrome, Edge); Safari keeps its normal breaks. */
+:lang(ja) .lede, :lang(ja) .body-lg, :lang(ja) .doc-lead, :lang(ja) .step p, :lang(ja) .reflection-past, :lang(ja) .lookback { word-break: auto-phrase; }
+/* Japanese headings break only after 、 and 。, so a phrase never splits; a phrase too long for the line still breaks. */
+:lang(ja) h2, :lang(ja) h3 { word-break: keep-all; overflow-wrap: anywhere; }

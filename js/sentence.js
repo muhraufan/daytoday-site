@@ -3,8 +3,9 @@
 // key, so when commas, "and" or the tense change, words already on screen glide
 // to their new places (FLIP), new ones settle in from below, and old ones fade.
 
-import { GLYPHS, STICKERS } from "../assets/art.js?v=fe97468c07";
-import { FEELING_GLYPH } from "./color.js?v=fe97468c07";
+import { GLYPHS, STICKERS } from "../assets/art.js?v=1f1c0d1da2";
+import { FEELING_GLYPH } from "./color.js?v=1f1c0d1da2";
+import { T } from "./i18n.js?v=1f1c0d1da2";
 
 export const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -171,7 +172,7 @@ export function fitPill(pill) {
 // the font has even started loading, which left the first pill measured in the fallback font.)
 const sentences = new Set();
 const refit = () => { inkCache.clear(); sentences.forEach((s) => s.fitPills()); };
-document.fonts?.load('600 1em "Jakarta"', "how?").then(refit, () => {});
+document.fonts?.load('600 1em "Jakarta"', T.s.how).then(refit, () => {});
 document.fonts?.addEventListener("loadingdone", refit);
 
 // A spring as a CSS linear() easing: duration 0.42 s, bounce 0.12 (Animation.settle).
@@ -192,18 +193,25 @@ export const OUT = "cubic-bezier(.23, 1, .32, 1)";
 
 // --- Grammar ----------------------------------------------------------------
 
-/** Joins items: "A", "A and B", "A, B, and C". Returns [item, glue-after][]. */
+// The words and joins come from the page's language (js/lang/*.js). English splits lead-ins and things
+// into words and joins with commas and "and"; Japanese keeps each frame and thing whole and joins with
+// 「、」 (brand/copy/ja/sentence.md).
+const G = T.grammar;
+
+/** Joins items: "A", "A and B", "A, B, and C"; or 「A、B、C」. Returns { it, after, andBefore }[]. */
 function joined(items) {
   return items.map((it, i) => {
     const n = items.length;
+    if (!G.and) return { it, after: i < n - 1 ? G.comma : "", andBefore: false };
     let after = "";
-    if (n >= 3 && i < n - 2) after = ",";
-    if (n >= 3 && i === n - 2) after = ",";
+    if (n >= 3 && i < n - 2) after = G.comma;
+    if (n >= 3 && i === n - 2) after = G.comma;
     return { it, after, andBefore: n >= 2 && i === n - 1 };
   });
 }
 
-const words = (s) => s.split(" ").filter(Boolean);
+const words = (s) => (G.spaced ? s.split(" ").filter(Boolean) : [s]);
+export const weatherWord = (f) => T.weather[f] || f;
 
 /**
  * state: {
@@ -217,62 +225,64 @@ export function compose(state) {
   const out = [];
   const lead = (key, text) => words(text).forEach((w, i) => out.push({ key: `${key}:${w}:${i}`, kind: "lead", text: w }));
   const punct = (p) => { if (p && out.length) out[out.length - 1].punct = (out[out.length - 1].punct || "") + p; };
+  const S = T.s;
 
   // Feeling. "Woke up sunny." reads the same today and once the day is past, so
   // the words keep one key and stay put when the tense turns.
   if (!state.feeling && state.ask) {
-    lead("feel", "Woke up");
+    lead("feel", S.wokeUp);
     out.push({ key: `pill`, kind: "pill", feeling: null, interactive: !!state.pill });
   } else if (!state.feeling) {
-    lead("q", "How did you wake up?");
+    lead("q", S.question);
   } else if (!state.past && state.pill) {
-    lead("feel", "Woke up");
+    lead("feel", S.wokeUp);
     out.push({ key: `pill`, kind: "pill", feeling: state.feeling, interactive: true });
-    punct(".");
+    punct(G.stop);
   } else {
-    lead("feel", "Woke up");
-    out.push({ key: `feelword`, kind: "word", glyph: FEELING_GLYPH[state.feeling], text: state.feeling });
-    punct(".");
+    // A language may open a past day differently (Japanese: 今日は today, 始まりは once past).
+    lead("feel", state.past ? S.wokeUpPast ?? S.wokeUp : S.wokeUp);
+    out.push({ key: `feelword`, kind: "word", glyph: FEELING_GLYPH[state.feeling], text: weatherWord(state.feeling) });
+    punct(G.stop);
   }
 
   // Intentions
   const ints = state.intentions || [];
   if (ints.length) {
-    lead("int", state.past ? "Wanted to" : "I want to");
+    lead("int", state.past ? S.wanted : S.want);
     for (const { it, after, andBefore } of joined(ints)) {
-      if (andBefore) lead(`and-${it.id}`, "and");
+      if (andBefore) lead(`and-${it.id}`, G.and);
       token(out, it, state.past);
       punct(after);
     }
-    punct(".");
+    punct(G.stop);
   }
 
   // Remember
   const rems = state.remembers || [];
   if (rems.length) {
-    lead("rem", state.past ? "Remembered" : "Don’t forget");
+    lead("rem", state.past ? S.remembered : S.dontForget);
     for (const { it, after, andBefore } of joined(rems)) {
-      if (andBefore) lead(`and-${it.id}`, "and");
+      if (andBefore) lead(`and-${it.id}`, G.and);
       token(out, it, state.past);
       if (it.time) {
-        lead(`at-${it.id}`, "at");
-        words(it.time).forEach((w, i) => out.push({ key: `${it.id}-time:${i}`, kind: "word", text: w, owner: it.id, faded: false }));
+        if (G.timeWord) lead(`at-${it.id}`, G.timeWord);
+        words(T.time(it.time)).forEach((w, i) => out.push({ key: `${it.id}-time:${i}`, kind: "word", text: w, owner: it.id, faded: false, spaceBefore: i === 0 }));
       }
       punct(after);
     }
-    punct(".");
+    punct(G.stop);
   }
 
   // Ending. In the evening the sentence asks ("Ended how?"), as the app does; once
   // chosen it reads the same today and in the past, so the words stay put.
   if (state.ending) {
-    lead("ended", "Ended");
-    out.push({ key: `endword`, kind: "word", glyph: FEELING_GLYPH[state.ending], text: state.ending });
-    punct(".");
+    lead("ended", S.ended);
+    out.push({ key: `endword`, kind: "word", glyph: FEELING_GLYPH[state.ending], text: weatherWord(state.ending) });
+    punct(G.stop);
   } else if (state.asksEnding) {
-    lead("ended", "Ended");
+    lead("ended", S.ended);
     out.push({ key: `endpill`, kind: "pill", feeling: null, interactive: false });
-    punct(".");
+    punct(G.stop);
   }
   return out;
 }
@@ -290,6 +300,13 @@ function token(out, it, past) {
       strikeIndex: i, strikeCount: ws.length, strikeLen: ws.slice(0, i).join(" ").length, strikeTotal: it.text.length,
     });
   });
+}
+
+// Between two boxes: a space in English. In Japanese none, except before a sign (a sticker, a glyph,
+// the pill) and before a time (「歯医者 15:00」), so they don't touch the words around them.
+function gap(w) {
+  if (G.spaced) return " ";
+  return w.spaceBefore || w.kind === "pill" || w.sticker || w.glyph || w.letGo ? " " : "";
 }
 
 // --- Rendering ----------------------------------------------------------------
@@ -311,10 +328,10 @@ export class Sentence {
     if (w.kind === "pill") {
       const chev = w.interactive ? `<span class="chev">${glyphSVG("chevronDown", 2.6)}</span>` : "";
       const tag = w.interactive ? "button" : "span";
-      const label = w.feeling ? `Woke up ${w.feeling}. Change the weather` : "Choose how you woke up";
+      const label = w.feeling ? T.s.pillLabel(weatherWord(w.feeling)) : T.s.pillLabelEmpty;
       const glyph = w.feeling ? glyphSVG(FEELING_GLYPH[w.feeling]) : "";
       const p = w.punct ? `<span class="punct">${w.punct}</span>` : "";
-      return `<${tag} class="pill ${w.interactive ? "is-interactive" : ""}" ${w.interactive ? `type="button" aria-label="${label}" aria-haspopup="dialog"` : ""}>${glyph}<span class="pill-word">${w.feeling || "how?"}</span>${chev}</${tag}>${p}`;
+      return `<${tag} class="pill ${w.interactive ? "is-interactive" : ""}" ${w.interactive ? `type="button" aria-label="${label}" aria-haspopup="dialog"` : ""}>${glyph}<span class="pill-word">${w.feeling ? weatherWord(w.feeling) : T.s.how}</span>${chev}</${tag}>${p}`;
     }
     let pre = "";
     if (w.sticker) pre = `<span class="mark-slot">${stickerSVG(w.sticker)}</span>`;
@@ -406,7 +423,7 @@ export class Sentence {
       if (cursor === n) { cursor = cursor.nextElementSibling; continue; }
       el.insertBefore(n, cursor);
     }
-    frag.forEach((n, i) => { if (i < frag.length - 1) n.after(document.createTextNode(" ")); });
+    frag.forEach((n, i) => { const g = i < frag.length - 1 && gap(list[i + 1]); if (g) n.after(document.createTextNode(g)); });
     this.fitPills();
 
     if (!animate) return;

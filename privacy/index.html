@@ -3,49 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy · Day to Day</title>
-<meta name="description" content="Day to Day has no account, no ads, no analytics and no tracking. Your days stay on your iPhone, and in your own iCloud if you sync.">
+<title data-t="privacy.head.title">Privacy · Day to Day</title>
+<meta data-t-attr="content:privacy.head.description" name="description" content="Day to Day has no account, no ads, no analytics and no tracking. Your days stay on your iPhone, and in your own iCloud if you sync.">
 <meta name="theme-color" content="#FBF7F0">
-<meta property="og:title" content="Privacy · Day to Day">
-<meta property="og:description" content="Your days stay on your iPhone, and in your own iCloud if you sync. We can't see them.">
+<meta data-t-attr="content:privacy.head.ogTitle" property="og:title" content="Privacy · Day to Day">
+<meta data-t-attr="content:privacy.head.ogDescription" property="og:description" content="Your days stay on your iPhone, and in your own iCloud if you sync. I can’t see them.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://daytoday.muhraufan.com/privacy/">
 <meta property="og:site_name" content="Day to Day">
 <meta property="og:image" content="https://daytoday.muhraufan.com/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://daytoday.muhraufan.com/privacy/">
+<link rel="alternate" hreflang="en" href="https://daytoday.muhraufan.com/privacy/">
+<link rel="alternate" hreflang="ja" href="https://daytoday.muhraufan.com/ja/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://daytoday.muhraufan.com/privacy/">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles.css?v=fe97468c07">
+<link rel="stylesheet" href="/styles.css?v=1f1c0d1da2">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main" data-t="nav.skip">Skip to content</a>
 
 <header class="nav doc-nav">
-  <a class="brand" href="/" aria-label="Day to Day, home">
+  <a class="brand" href="/" aria-label="Day to Day, home" data-t-attr="aria-label:nav.home">
     <img class="brand-mark" src="/assets/mark.svg" alt="">
     <span>Day to Day</span>
   </a>
-  <nav class="nav-links" aria-label="Pages">
-    <a href="/privacy/" aria-current="page">Privacy</a>
-    <a href="/support/">Support</a>
+  <nav class="nav-links" aria-label="Pages" data-t-attr="aria-label:nav.pages">
+    <a href="/privacy/" aria-current="page" data-t="foot.privacy">Privacy</a>
+    <a href="/support/" data-t="foot.support">Support</a>
   </nav>
+  <!-- lang-switch -->
+  <details class="lang" data-lang>
+    <summary class="lang-btn" aria-label="Language: English"><span class="lang-long">English</span><span class="lang-short" aria-hidden="true">EN</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3333 8.6666L12 17L3.6667 8.6666" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <ul class="lang-menu"><li><a href="/privacy/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ja/privacy/" hreflang="ja" lang="ja">日本語</a></li></ul>
+  </details>
+  <!-- /lang-switch -->
 </header>
 
-<main id="main" class="doc">
+<main id="main" class="doc" data-t="privacy.main">
   <h1>Privacy</h1>
-  <p class="doc-meta">Updated 5 December 2026</p>
+  <p class="doc-meta">Updated 9 December 2026</p>
 
-  <p class="doc-lead">Your days are yours. Day to Day has no account, no ads, no analytics and no tracking. What you write stays on your iPhone, and in your own iCloud if you sync. We can’t see any of it.</p>
+  <p class="doc-lead">Your days are yours. Day to Day has no account, no ads, no analytics and no tracking. What you write stays on your iPhone, and in your own iCloud if you sync. I can’t see any of it.</p>
 
-  <p>Day to Day is made by Raufan, an independent designer. This page covers the iPhone app, this website and the beta list. If anything here is unclear, write to <a href="mailto:hello@muhraufan.com">hello@muhraufan.com</a>.</p>
+  <p>I’m Raufan, an independent designer, and I make Day to Day. This page covers the iPhone app, this website and the beta list. If anything here is unclear, write to <a href="mailto:hello@muhraufan.com">hello@muhraufan.com</a>.</p>
 
   <h2>The app</h2>
 
   <h3>What you write stays with you</h3>
-  <p>Your sentences, feelings, notes and evening reflections are saved in a file on your iPhone. The app’s widgets and notifications read the same file, on the same phone. The app has no server of its own, and it never sends your days to us.</p>
+  <p>Your sentences, feelings, notes and evening reflections are saved in a file on your iPhone. The app’s widgets and notifications read the same file, on the same phone. The app has no server of its own, and it never sends your days to me.</p>
 
   <h3>iCloud sync</h3>
-  <p>Sync is on unless you turn it off. When it’s on, your days are kept in the private database of your own iCloud account, through Apple’s CloudKit, so your other devices have them too. Each day is stored in an encrypted field. Only your Apple Account can reach that database. We can’t. Apple’s <a href="https://www.apple.com/legal/privacy/">privacy policy</a> covers iCloud.</p>
+  <p>Sync is on unless you turn it off. When it’s on, your days are kept in the private database of your own iCloud account, through Apple’s CloudKit, so your other devices have them too. Each day is stored in an encrypted field. Only your Apple Account can reach that database. I can’t. Apple’s <a href="https://www.apple.com/legal/privacy/">privacy policy</a> covers iCloud.</p>
   <p>To keep your days on this iPhone only, turn off <span class="doc-path">Settings → iCloud sync</span> in the app. iCloud may also send the app a silent notification when another of your devices changes something. It carries none of your writing.</p>
 
   <h3>Notifications</h3>
@@ -56,7 +65,7 @@
 
   <h3>No analytics, ads or tracking</h3>
   <p>The app contains no analytics, advertising or tracking code, and no code from other companies that collects data. It doesn’t track you across apps or websites.</p>
-  <p>If you’ve chosen to share analytics with app developers in your iPhone’s settings, Apple may send us anonymous crash reports. You can turn that off in <span class="doc-path">Settings → Privacy &amp; Security → Analytics &amp; Improvements</span>.</p>
+  <p>If you’ve chosen to share analytics with app developers in your iPhone’s settings, Apple may send me anonymous crash reports. You can turn that off in <span class="doc-path">Settings → Privacy &amp; Security → Analytics &amp; Improvements</span>.</p>
 
   <h3>Export and delete</h3>
   <ul>
@@ -73,32 +82,32 @@
   <p>This site sets no cookies and has no ads. It’s hosted on GitHub Pages and reaches you through Cloudflare. Both keep standard server logs, such as IP addresses, for security and to run the service.</p>
   <p>Two small scripts from Cloudflare run on each page:</p>
   <ul>
-    <li><strong>Cloudflare Web Analytics</strong>, which we added, counts visits and measures how fast pages load. It uses no cookies, doesn’t identify you and doesn’t follow you to other sites. We see only totals, such as page views, the sites people came from, countries and browsers.</li>
-    <li>A script Cloudflare adds that hides our email address from spam bots, and shows it to you as a normal link.</li>
+    <li><strong>Cloudflare Web Analytics</strong>, which I added, counts visits and measures how fast pages load. It uses no cookies, doesn’t identify you and doesn’t follow you to other sites. I see only totals, such as page views, the sites people came from, countries and browsers.</li>
+    <li>A script Cloudflare adds that hides my email address from spam bots, and shows it to you as a normal link.</li>
   </ul>
   <p>Nothing else on this site comes from other companies. Cloudflare’s <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a> covers what it handles.</p>
 
   <h3>The beta list</h3>
-  <p>If you join the beta list, we keep:</p>
+  <p>If you join the beta list, I keep:</p>
   <ul>
     <li>your email address and the date you joined;</li>
     <li>the page or link you joined from;</li>
     <li>your country, as Cloudflare reports it from your connection.</li>
   </ul>
-  <p>We use them only to write to you about the Day to Day beta: a welcome note, then the invite when it opens. The list is kept in a Cloudflare database, and the emails are sent through <a href="https://resend.com/legal/privacy-policy">Resend</a>. To stop spam, we also keep a scrambled form of your IP address for one day. We never sell or share the list, and we don’t use it for anything else.</p>
-  <p>Every email has a link to leave the list. To have your address removed completely, write to us.</p>
+  <p>I use them only to write to you about the Day to Day beta: a welcome note, then the invite when it opens. The list is kept in a Cloudflare database, and the emails are sent through <a href="https://resend.com/legal/privacy-policy">Resend</a>. To stop spam, I also keep a scrambled form of your IP address for one day. I never sell or share the list, and I don’t use it for anything else.</p>
+  <p>Every email has a link to leave the list. To have your address removed completely, write to me.</p>
 
   <h3>TestFlight</h3>
-  <p>The beta runs on Apple’s TestFlight. Apple shares some details with us there, such as your name and email if we invite you, and any feedback, screenshots or crash reports you choose to send. Apple’s <a href="https://www.apple.com/legal/privacy/">privacy policy</a> covers TestFlight.</p>
+  <p>The beta runs on Apple’s TestFlight. Apple shares some details with me there, such as your name and email if I invite you, and any feedback, screenshots or crash reports you choose to send. Apple’s <a href="https://www.apple.com/legal/privacy/">privacy policy</a> covers TestFlight.</p>
 
   <h2>Your choices</h2>
-  <p>You can ask what we hold about you, ask us to correct it, or ask us to delete it. For the app there’s nothing to ask about, because your days never reach us. For the beta list, write to <a href="mailto:hello@muhraufan.com">hello@muhraufan.com</a> and we’ll reply.</p>
+  <p>You can ask what I hold about you, ask me to correct it, or ask me to delete it. For the app there’s nothing to ask about, because your days never reach me. For the beta list, write to <a href="mailto:hello@muhraufan.com">hello@muhraufan.com</a> and I’ll reply.</p>
 
   <h2>Children</h2>
   <p>The app collects nothing from anyone, children included. The beta list isn’t meant for children under 13.</p>
 
   <h2>Changes</h2>
-  <p>If this ever changes, we’ll update this page and the date at the top. If a change touches what the app does with your days, we’ll also say so in the app’s release notes.</p>
+  <p>If this ever changes, I’ll update this page and the date at the top. If a change touches what the app does with your days, I’ll also say so in the app’s release notes.</p>
 
   <hr class="doc-rule">
   <p>Questions about your privacy:</p>
@@ -106,17 +115,18 @@
 </main>
 
 <footer class="footer">
-  <a class="brand" href="/" aria-label="Day to Day, home">
+  <a class="brand" href="/" aria-label="Day to Day, home" data-t-attr="aria-label:nav.home">
     <img class="brand-mark" src="/assets/mark.svg" alt="">
     <span>Day to Day</span>
   </a>
-  <p class="footer-line">To do, and done.</p>
-  <nav class="footer-links" aria-label="Pages">
-    <a href="/privacy/" aria-current="page">Privacy</a>
-    <a href="/support/">Support</a>
+  <p class="footer-line" data-t="foot.tagline">To do, and done.</p>
+  <nav class="footer-links" aria-label="Pages" data-t-attr="aria-label:nav.pages">
+    <a href="/privacy/" aria-current="page" data-t="foot.privacy">Privacy</a>
+    <a href="/support/" data-t="foot.support">Support</a>
   </nav>
-  <p class="footer-small">© 2026 Day to Day</p>
+  <p class="footer-small" data-t="foot.copyright">© 2026 Day to Day</p>
 </footer>
+<script type="module" src="/js/lang-switch.js?v=1f1c0d1da2"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7990801b5e6f443d8aebad3f4b5cddba"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

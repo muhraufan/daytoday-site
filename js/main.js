@@ -1,6 +1,8 @@
-import { FEELINGS, MEANING, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=fe97468c07";
-import { makeSky, makeBand } from "./sky.js?v=fe97468c07";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion } from "./sentence.js?v=fe97468c07";
+import { FEELINGS, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=1f1c0d1da2";
+import { makeSky, makeBand } from "./sky.js?v=1f1c0d1da2";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion, weatherWord } from "./sentence.js?v=1f1c0d1da2";
+import { T } from "./i18n.js?v=1f1c0d1da2";
+import "./lang-switch.js?v=1f1c0d1da2";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -16,8 +18,11 @@ for (const el of $$("[data-sticker]")) el.innerHTML = stickerSVG(el.dataset.stic
 
 const now = new Date();
 const hourNow = now.getHours() + now.getMinutes() / 60;
-const fmtDay = (d) => `${d.toLocaleDateString("en-GB", { weekday: "long" })}, ${d.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
-const fmtClock = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const fmtDay = T.day;
+const hhmm = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+const MEANING = T.meaning;
+// Times written in the markup (data-time="14:45") are formatted for the page's language.
+for (const el of $$("[data-time]")) el.textContent = T.time(el.dataset.time);
 $("[data-today-date]").textContent = fmtDay(now);
 
 // ---------- The page's weather: chosen in the hero, carried through the page ----------
@@ -41,7 +46,7 @@ function weatherGrid(selected, { dimmed = false } = {}) {
   return FEELINGS.map((f) => `
     <button type="button" class="wx${f === selected ? " is-on" : ""}" data-f="${f}" role="option" aria-selected="${f === selected}">
       <span class="wx-sw" style="background:${swatch(f)};color:${isDark(f) ? "#fff" : "var(--ink)"}">${glyphSVG(FEELING_GLYPH[f], 2)}</span>
-      <span><span class="wx-word">${f}</span><span class="wx-mean">${MEANING[f]}</span></span>
+      <span><span class="wx-word">${weatherWord(f)}</span><span class="wx-mean">${MEANING[f]}</span></span>
     </button>`).join("") + (dimmed ? "" : "");
 }
 
@@ -116,7 +121,7 @@ const heroHint = $("[data-hero-hint]");
 const heroSentence = new Sentence($("[data-hero-sentence]"), {
   onPill: (pill) => {
     heroHint.classList.remove("is-shown");
-    pickWeather(pill, { title: "How did you wake up?", current: page.feeling, choose: setFeeling });
+    pickWeather(pill, { title: T.s.question, current: page.feeling, choose: setFeeling });
   },
 });
 const hero = {
@@ -124,10 +129,7 @@ const hero = {
   intentions: [],
   pill: true,
 };
-const HERO_ITEMS = [
-  { id: "h-mom", text: "call Mom", glyph: "phone" },
-  { id: "h-run", text: "go for a run", glyph: "shoe" },
-];
+const HERO_ITEMS = T.demo.hero;
 const drawHero = (opts) => heroSentence.render({ ...hero, feeling: page.feeling }, opts);
 const heroReach = () => {
   const done = hero.intentions.filter((i) => i.done).length;
@@ -181,19 +183,16 @@ const clockEls = $$("[data-clock] li");
 const BEATS = 12;
 story.style.setProperty("--beats", BEATS);
 
-const ITEMS = [
-  { id: "deck", text: "finish the pitch deck", glyph: "document" },
-  { id: "mom", text: "call Mom", glyph: "phone" },
-  { id: "run", text: "go for a run", glyph: "shoe" },
-];
-const REMS = [
-  { id: "gift", text: "Rina’s gift", glyph: "gift", kind: "remember" },
-  { id: "dent", text: "dentist", glyph: "tooth", time: "3:00 PM", kind: "remember" },
-];
-const TIMES = ["7:41", "7:42", "7:42", "7:43", "7:43", "7:44", "7:44", "2:15", "5:52", "9:30", "9:31", "8:05"];
+const ITEMS = T.demo.story.intentions;
+const REMS = T.demo.story.remembers;
+const TIMES = ["07:41", "07:42", "07:42", "07:43", "07:43", "07:44", "07:44", "14:15", "17:52", "21:30", "21:31", "08:05"];
 const HOURS = [7.7, 7.7, 7.7, 7.7, 7.7, 7.7, 7.7, 14.25, 17.9, 21.5, 21.5, null];
 const STEP_OF = (b) => (b <= 1 ? 0 : b <= 6 ? 1 : b <= 8 ? 2 : b <= 10 ? 3 : 4);
-const REFLECTION = "Long, but good. Mom sounded happy.";
+const REFLECTION = T.demo.story.reflection;
+// The clock beside the story's steps.
+const CLOCK = ["07:42", "07:43", "14:15", "21:30", "04:00"];
+clockEls.forEach((el, i) => { el.textContent = T.time(CLOCK[i]); });
+const STORY_DAY = new Date(2026, 11, 5);
 
 function storyState(b) {
   const f = page.feeling;
@@ -263,12 +262,12 @@ function setBeat(b, { force = false } = {}) {
   else picker.classList.remove("is-up");
 
   // Phone chrome
-  $("[data-phone-time]").textContent = TIMES[b];
+  $("[data-phone-time]").textContent = T.clock(TIMES[b]);
   const done = s.intentions.filter((i) => i.done).length;
   const meta = $("[data-phone-meta]");
-  meta.textContent = b >= 11 ? "Written 7:42 AM · sealed at 4:00 AM"
-    : b >= 2 ? `Written 7:42 AM${s.intentions.length ? ` · ${done} of ${s.intentions.length} done` : ""}` : "";
-  $("[data-phone-date]").textContent = b >= 11 ? "Saturday, 5 December · yesterday" : "Saturday, 5 December";
+  meta.textContent = b >= 11 ? T.phone.sealed("07:42", "04:00")
+    : b >= 2 ? (s.intentions.length ? T.phone.writtenDone("07:42", done, s.intentions.length) : T.phone.written("07:42")) : "";
+  $("[data-phone-date]").textContent = b >= 11 ? T.phone.yesterday(STORY_DAY) : fmtDay(STORY_DAY);
   $("[data-phone-rule]").classList.toggle("is-hidden", !(b >= 9 && b < 11));
   $("[data-phone-evening]").classList.toggle("is-hidden", !(b >= 9 && b < 11));
   typeReflection(b >= 9 && b < 11, b >= 10);
@@ -402,21 +401,8 @@ const pick = (weights) => {
   return Object.keys(weights)[0];
 };
 
-const DAYS = [
-  { i: [["finish the pitch deck", "document"], ["call Mom", "phone"], ["go for a run", "shoe"]], r: [["Rina’s gift", "gift"], ["dentist", "tooth", "3:00 PM"]], refl: "Long, but good. Mom sounded happy.", look: "The deck got approved. Worth it." },
-  { i: [["water the plants", "leaf"], ["read before bed", "book"]], r: [["parking B3", "pin"]], refl: "Slow morning. I liked it." },
-  { i: [["send the invoice", "money"], ["cook something new", "fork"]], r: [["bins out tonight", "home"]], refl: "The new recipe needs more salt." },
-  { i: [["write the first page", "pen"], ["walk Biscuit", "paw"]], r: [], refl: "One page is still a page." },
-  { i: [["book the flights", "plane"], ["call Dad back", "phone"], ["tidy the desk", "home"]], r: [["passport renewal", "document"]], refl: "Flights booked. Desk still a mess." },
-  { i: [["get groceries", "cart"], ["make soup", "cup"]], r: [["vitamins", "pill"]], refl: "Soup was the right call." },
-  { i: [["lift at the gym", "dumbbell"], ["reply to Sam", "mail"]], r: [["haircut", "scissors", "5:30 PM"]], refl: "Felt strong today." },
-  { i: [["practise piano", "music"], ["finish the book", "book"]], r: [], refl: "Twenty minutes of scales. Fine." },
-  { i: [["ship the fix", "code"], ["stretch", "heart"]], r: [["standup", "clock", "9:30 AM"]], refl: "Fixed it before lunch, broke something after." },
-  { i: [["coffee with Lea", "cup"], ["post the parcel", "send"]], r: [["Lea’s birthday next week", "gift"]], refl: "Lea is moving to Lisbon." },
-  { i: [["rest", "moon"]], r: [], refl: "Did nothing, on purpose." },
-  { i: [["go for a run", "shoe"], ["clean the bike", "car"]], r: [["return library books", "book"]], refl: "" },
-];
-const LOOKS = ["Still the best soup of the winter.", "Lea sent a photo of the new flat.", "The flights got cheaper a week later. Oh well."];
+const DAYS = T.demo.days;
+const LOOKS = T.demo.looks;
 
 const MORNING_W = { sunny: 3, clear: 4, cloudy: 3, hazy: 2, snowy: 1.2, rainy: 1.4, stormy: 0.6 };
 const near = (f) => {
@@ -440,7 +426,7 @@ function buildDays() {
     const hh = 6 + Math.floor(rand() * 4), mm = Math.floor(rand() * 60);
     days.push({
       date, morning, evening,
-      written: `${hh}:${String(mm).padStart(2, "0")} AM`,
+      written: T.time(`${hh}:${String(mm).padStart(2, "0")}`),
       intentions: t.i.map(([text, glyph], k) => ({ id: `${+date}-i${k}`, text, glyph, done: rand() < 0.68 })),
       remembers: t.r.map(([text, glyph, time], k) => ({ id: `${+date}-r${k}`, text, glyph, time, kind: "remember" })),
       reflection: evening ? t.refl : "",
@@ -456,7 +442,7 @@ function mostly(list) {
   const count = {};
   list.forEach((d) => { if (d.morning) count[d.morning] = (count[d.morning] || 0) + 1; });
   const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
-  return top ? `mostly ${top[0]}` : "";
+  return top ? weatherWord(top[0]) : "";
 }
 
 function renderCalendar() {
@@ -470,24 +456,24 @@ function renderCalendar() {
   let idx = 0;
   for (const list of months.values()) {
     const first = list[0].date;
-    const name = first.toLocaleDateString("en-GB", { month: "long" });
+    const name = T.month(first);
     const written = list.filter((d) => d.morning || d.today).length;
     const isCurrent = first.getMonth() === now.getMonth();
-    const summary = isCurrent ? `${written} ${written === 1 ? "day" : "days"} so far` : `${written} days written · ${mostly(list)}`;
+    const summary = isCurrent ? T.cal.soFar(written) : T.cal.written(written, mostly(list));
     const lead = (first.getDay() + 6) % 7; // Monday first
     html += `<div class="month"><h3>${name}</h3><p class="meta">${summary}</p><div class="month-grid">`;
-    html += ["M", "T", "W", "T", "F", "S", "S"].map((w) => `<span class="wd" aria-hidden="true">${w}</span>`).join("");
+    html += T.weekdays.map((w) => `<span class="wd" aria-hidden="true">${w}</span>`).join("");
     for (let i = 0; i < lead; i++) html += `<span class="cell blank" aria-hidden="true"></span>`;
     for (const d of list) {
       const n = d.date.getDate();
       const delay = `--d:${(idx++ * 0.012).toFixed(3)}s`;
-      const label = d.date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-      if (d.quiet) { html += `<span class="cell quiet" style="${delay}" aria-label="${label}, no sentence"><span class="n">${n}</span></span>`; continue; }
+      const label = T.dayLabel(d.date);
+      if (d.quiet) { html += `<span class="cell quiet" style="${delay}" aria-label="${T.cal.cellBlank(label)}"><span class="n">${n}</span></span>`; continue; }
       const f = d.today ? page.feeling : d.morning;
       const bg = d.today ? swatch(page.feeling) : swatch(d.morning, d.evening);
-      html += `<button type="button" class="cell written${d.today ? " today" : ""}${isDark(f) ? " dark" : ""}" style="${delay};background:${bg}" data-i="${days.indexOf(d)}" aria-label="${label}${d.today ? ", today" : `, ${d.morning}${d.evening && d.evening !== d.morning ? ` to ${d.evening}` : ""}`}"><span class="n">${n}</span></button>`;
+      html += `<button type="button" class="cell written${d.today ? " today" : ""}${isDark(f) ? " dark" : ""}" style="${delay};background:${bg}" data-i="${days.indexOf(d)}" aria-label="${d.today ? T.cal.cellToday(label) : T.cal.cellDay(label, weatherWord(d.morning), d.evening && d.evening !== d.morning ? weatherWord(d.evening) : "")}"><span class="n">${n}</span></button>`;
     }
-    html += `</div>${isCurrent ? `<p class="month-end">${glyphSVG("arrowDown", 2)} The calendar stops at today.</p>` : ""}</div>`;
+    html += `</div>${isCurrent ? `<p class="month-end">${glyphSVG("arrowDown", 2)} ${T.cal.stops}</p>` : ""}</div>`;
   }
   calendarEl.innerHTML = html;
   $$(".month-end svg", calendarEl).forEach((s) => { s.style.width = "14px"; s.style.height = "14px"; });
@@ -509,19 +495,19 @@ function selectDay(i, { instant = false } = {}) {
   dayview.classList.add("is-swapping");
   const fill = () => {
     if (d.today) {
-      $("[data-dv-date]").textContent = `${fmtDay(d.date)} · today`;
+      $("[data-dv-date]").textContent = T.dv.today(fmtDay(d.date));
       dvSentence.render({ feeling: page.feeling, intentions: HERO_ITEMS.map((it, k) => ({ ...it, done: k === 0 })) }, { instant });
       $("[data-dv-reflection]").textContent = "";
       $("[data-dv-lookback]").innerHTML = "";
       dvSky?.set({ leading: page.feeling, trailing: page.feeling, reach: 0.4, hour: hourNow, instant });
       if (dvSky) dvSky.live = true;
     } else {
-      $("[data-dv-date]").textContent = `${fmtDay(d.date)} · written ${d.written}`;
+      $("[data-dv-date]").textContent = T.dv.written(fmtDay(d.date), d.written);
       dvSentence.render({ feeling: d.morning, ending: d.evening, past: true, intentions: d.intentions, remembers: d.remembers }, { instant });
       $("[data-dv-reflection]").textContent = d.reflection || "";
       const later = new Date(d.date); later.setDate(later.getDate() + 3 + (i % 9));
       $("[data-dv-lookback]").innerHTML = d.look && later <= now
-        ? `<h4>Looking back</h4><p><i>${later.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</i>${d.look}</p>` : "";
+        ? `<h4>${T.dv.lookingBack}</h4><p><i>${T.dayShort(later)}</i>${d.look}</p>` : "";
       dvSky?.set({ leading: d.morning, trailing: d.evening || d.morning, reach: 0.34, hour: null, instant });
       if (dvSky) dvSky.live = false;
     }
@@ -563,15 +549,9 @@ $("[data-legend-today]").style.background = swatch(page.feeling);
 
 // ---------- 4. Seven weathers ----------
 
-const LINES = {
-  sunny: ["Woke up", "sunny", "I want to", "go for a run"],
-  clear: ["Woke up", "clear", "Hoping to", "read before bed"],
-  cloudy: ["Woke up", "cloudy", "I’d like to", "water the plants"],
-  hazy: ["Woke up", "hazy", "Planning to", "go slow"],
-  snowy: ["Woke up", "snowy", "I want to", "make soup"],
-  rainy: ["Woke up", "rainy", "I want to", "call Mom"],
-  stormy: ["Woke up", "stormy", "I’d like to", "take one thing at a time"],
-};
+const LINES = T.demo.cards;
+const G = T.grammar;
+const sp = G.spaced ? " " : "";
 const row = $("[data-weather-row]");
 row.innerHTML = FEELINGS.map((f, i) => {
   const p = palette(f);
@@ -581,14 +561,14 @@ row.innerHTML = FEELINGS.map((f, i) => {
     `radial-gradient(90% 60% at 50% 58%, ${css(p.glow, 0.9)}, transparent 70%)`,
     `linear-gradient(180deg, ${css(blend(p.glow, p.left, 0.35))} 0%, ${css(p.left)} 45%, ${css(p.right)} 100%)`,
   ].join(",");
-  const [l1, w, l2, item] = LINES[f];
-  return `<button type="button" class="wcard${isDark(f) ? " dark" : ""}${f === "sunny" ? " is-open" : ""}" data-f="${f}" role="listitem" style="--d:${(i * 0.06).toFixed(2)}s" aria-label="${f}, ${MEANING[f]}">
+  const [frame, item] = LINES[f];
+  return `<button type="button" class="wcard${isDark(f) ? " dark" : ""}${f === "sunny" ? " is-open" : ""}" data-f="${f}" role="listitem" style="--d:${(i * 0.06).toFixed(2)}s" aria-label="${weatherWord(f)}${G.comma} ${MEANING[f]}">
     <span class="wbg" style="background:${bg}"></span><span class="grain"></span>
     <span class="winner">
       <span class="wglyph">${glyphSVG(FEELING_GLYPH[f], 2)}</span>
-      <span class="wname">${f}</span>
+      <span class="wname">${weatherWord(f)}</span>
       <span class="wmean">${MEANING[f]}</span>
-      <span class="wline"><span class="lead">${l1}</span> ${w}<span class="lead">. ${l2}</span> ${item}<span class="lead">.</span></span>
+      <span class="wline"><span class="lead">${T.s.cardOpening ?? T.s.wokeUp}</span>${sp}${weatherWord(f)}<span class="lead">${G.stop}${sp}${frame}</span>${sp}${item}<span class="lead">${G.stop}</span></span>
     </span>
   </button>`;
 }).join("");
@@ -601,19 +581,16 @@ onFeeling((f) => openCard($(`.wcard[data-f="${f}"]`, row)));
 
 const glanceSky = makeSky($('[data-sky="glance"]'), { leading: "sunny", reach: 1, hour: 9.7, grain: 0.05 });
 $("[data-lock-date]").textContent = fmtDay(now);
-$("[data-lock-time]").textContent = fmtClock(now).replace(/\s?[AP]M/, "");
+$("[data-lock-time]").textContent = T.clock(hhmm(now));
 $("[data-widget-date]").textContent = fmtDay(now);
 const widgetSentence = new Sentence($("[data-widget-sentence]"));
-const widget = { intentions: [
-  { id: "w-mom", text: "call Mom", glyph: "phone", done: true },
-  { id: "w-run", text: "go for a run", glyph: "shoe" },
-] , remembers: [{ id: "w-dent", text: "dentist", glyph: "tooth", time: "3:00 PM", kind: "remember" }] };
+const widget = { intentions: T.demo.widget.intentions.map((i) => ({ ...i })), remembers: T.demo.widget.remembers };
 const drawWidget = () => widgetSentence.render({ feeling: page.feeling, ...widget });
 function widgetSky(f) {
   const p = palette(f);
   $("[data-widget-sky]").style.background = `radial-gradient(70% 70% at 15% 120%, ${css(p.leftDeep, 0.95)}, transparent 70%), radial-gradient(70% 70% at 90% 115%, ${css(p.rightDeep, 0.9)}, transparent 70%), linear-gradient(180deg, transparent 38%, ${css(p.glow, 0.85)} 100%)`;
   const done = widget.intentions.filter((i) => i.done).length;
-  $(".lock-widget").innerHTML = `<span class="lock-glyph">${glyphSVG(FEELING_GLYPH[f], 2)}</span><span><b>${widget.intentions.find((i) => !i.done)?.text || "All done"}</b><br><span class="dim">${widget.intentions.length + widget.remembers.length} things · ${done} done</span></span>`;
+  $(".lock-widget").innerHTML = `<span class="lock-glyph">${glyphSVG(FEELING_GLYPH[f], 2)}</span><span><b>${widget.intentions.find((i) => !i.done)?.text || T.glance.allDone}</b><br><span class="dim">${T.glance.count(widget.intentions.length + widget.remembers.length, done)}</span></span>`;
 }
 $("[data-widget]").addEventListener("click", (e) => {
   const w = e.target.closest(".w.tok[data-owner]");
@@ -624,7 +601,7 @@ $("[data-widget]").addEventListener("click", (e) => {
   drawWidget();
   widgetSky(page.feeling);
 });
-$("[data-note-weathers]").innerHTML = FEELINGS.map((f) => `<span style="background:${swatch(f)};color:${isDark(f) ? "#fff" : "var(--ink)"}" title="${f}">${glyphSVG(FEELING_GLYPH[f], 2)}</span>`).join("");
+$("[data-note-weathers]").innerHTML = FEELINGS.map((f) => `<span style="background:${swatch(f)};color:${isDark(f) ? "#fff" : "var(--ink)"}" title="${weatherWord(f)}">${glyphSVG(FEELING_GLYPH[f], 2)}</span>`).join("");
 drawWidget();
 widgetSky(page.feeling);
 onFeeling((f) => { drawWidget(); widgetSky(f); glanceSky?.set({ leading: f, trailing: f }); });
@@ -647,7 +624,7 @@ const closing = { feeling: null, ask: true, pill: true };
 const footerOn = (f) => footer.classList.toggle("on-dark", isDark(f));
 const closingSentence = new Sentence($("[data-closing-sentence]"), {
   onPill: (pill) => pickWeather(pill, {
-    title: "How did you wake up?", current: closing.feeling,
+    title: T.s.question, current: closing.feeling,
     choose: (f) => { closing.feeling = f; closingSentence.render(closing); closingSky?.set({ leading: f, trailing: f }); footerOn(f); },
   }),
 });
