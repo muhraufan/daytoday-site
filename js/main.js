@@ -1,8 +1,8 @@
-import { FEELINGS, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=1f1c0d1da2";
-import { makeSky, makeBand } from "./sky.js?v=1f1c0d1da2";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion, weatherWord } from "./sentence.js?v=1f1c0d1da2";
-import { T } from "./i18n.js?v=1f1c0d1da2";
-import "./lang-switch.js?v=1f1c0d1da2";
+import { FEELINGS, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=90de9f22ab";
+import { makeSky, makeBand } from "./sky.js?v=90de9f22ab";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion, weatherWord } from "./sentence.js?v=90de9f22ab";
+import { T } from "./i18n.js?v=90de9f22ab";
+import "./lang-switch.js?v=90de9f22ab";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -46,7 +46,7 @@ function weatherGrid(selected, { dimmed = false } = {}) {
   return FEELINGS.map((f) => `
     <button type="button" class="wx${f === selected ? " is-on" : ""}" data-f="${f}" role="option" aria-selected="${f === selected}">
       <span class="wx-sw" style="background:${swatch(f)};color:${isDark(f) ? "#fff" : "var(--ink)"}">${glyphSVG(FEELING_GLYPH[f], 2)}</span>
-      <span><span class="wx-word">${weatherWord(f)}</span><span class="wx-mean">${MEANING[f]}</span></span>
+      <span><span class="wx-word">${weatherWord(f)}</span><span class="wx-mean">${T.grammar.spaced ? MEANING[f] : MEANING[f].replaceAll(T.grammar.comma, `${T.grammar.comma}<wbr>`)}</span></span>
     </button>`).join("") + (dimmed ? "" : "");
 }
 

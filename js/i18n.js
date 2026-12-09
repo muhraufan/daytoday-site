@@ -1,7 +1,7 @@
 // The page's language: the <html lang> the page was built with (web/tools/translate.mjs).
 // Every language's words are imported here, so the deploy's version stamp reaches them all.
-import en from "./lang/en.js?v=1f1c0d1da2";
-import ja from "./lang/ja.js?v=1f1c0d1da2";
+import en from "./lang/en.js?v=90de9f22ab";
+import ja from "./lang/ja.js?v=90de9f22ab";
 
 const ALL = { en, ja };
 export const LANG = document.documentElement.lang.split("-")[0];

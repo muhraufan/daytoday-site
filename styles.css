@@ -114,11 +114,13 @@ img, svg, canvas { display: block; }
   transition: color .2s, background .2s;
 }
 .nav-links a:hover { color: var(--ink); background: var(--pill); }
-@media (max-width: 760px) { .nav-links { display: none; } .nav .capsule, .nav .lang { margin-left: auto; } .nav .lang + .capsule { margin-left: 0; } }
 
 /* The language switcher (web/tools/translate.mjs writes it): a <details> menu, each language in its own name. */
-.lang { position: relative; margin-left: -16px; }
+/* 12px from the section links on wide screens, 8px from the Join button everywhere. */
+.lang { position: relative; margin-left: -12px; }
 .nav .lang + .capsule { margin-left: -16px; }
+/* The section links need about 840px in Japanese and 800px in English; below 880 they go. */
+@media (max-width: 880px) { .nav-links { display: none; } .nav .lang { margin-left: auto; } }
 .lang-btn {
   display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 10px 0 12px; border-radius: 999px;
   font: 600 14px/1 "Jakarta"; color: var(--meta); cursor: pointer; list-style: none; user-select: none;
@@ -126,7 +128,7 @@ img, svg, canvas { display: block; }
 }
 .lang-btn::-webkit-details-marker { display: none; }
 .lang-short { display: none; }
-@media (max-width: 480px) { .lang-long { display: none; } .lang-short { display: inline; } .nav { gap: 12px; } .lang-btn { padding: 0 6px 0 8px; } }
+@media (max-width: 480px) { .lang-long { display: none; } .lang-short { display: inline; } .nav { gap: 12px; } .nav .lang + .capsule { margin-left: -4px; } .lang-btn { padding: 0 8px 0 10px; } }
 .brand, .capsule, .lang-btn { white-space: nowrap; }
 .lang { flex: none; }
 .lang-btn svg { width: 14px; height: 14px; transition: transform .25s var(--out); }
@@ -293,7 +295,7 @@ img, svg, canvas { display: block; }
 .wx-word { display: block; font: 700 18px/1.2 "Jakarta"; letter-spacing: -0.012em; }
 .wx-mean { display: block; font: 500 13px/1.3 "Jakarta"; color: var(--meta); white-space: nowrap; }
 /* Japanese meanings are wider: when the column is short, they wrap after their 、. */
-:lang(ja) .wx-mean { white-space: normal; word-break: keep-all; }
+:lang(ja) .wx-mean { white-space: normal; word-break: keep-all; } /* main.js puts a <wbr> after each 、 for Safari */
 @media (hover: hover) and (pointer: fine) { .wx:hover .wx-sw { transform: scale(1.04); } }
 .wx-sw { transition: transform .3s cubic-bezier(.34, 1.4, .64, 1); }
 .wx:active .wx-sw { transform: scale(.94); }
