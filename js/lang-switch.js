@@ -1,3 +1,6 @@
+// Every page loads this file, so it also brings the Japanese and Chinese heading fit.
+import "./fit-headings.js?v=c2c4403a77";
+
 // The language switcher is a <details> menu (web/tools/translate.mjs writes it), so it works without this.
 // This only closes it the way a menu should: on a click outside, on Escape, and when focus leaves it.
 for (const menu of document.querySelectorAll("[data-lang]")) {

@@ -3,9 +3,9 @@
 // key, so when commas, "and" or the tense change, words already on screen glide
 // to their new places (FLIP), new ones settle in from below, and old ones fade.
 
-import { GLYPHS, STICKERS } from "../assets/art.js?v=90de9f22ab";
-import { FEELING_GLYPH } from "./color.js?v=90de9f22ab";
-import { T } from "./i18n.js?v=90de9f22ab";
+import { GLYPHS, STICKERS } from "../assets/art.js?v=c2c4403a77";
+import { FEELING_GLYPH } from "./color.js?v=c2c4403a77";
+import { T } from "./i18n.js?v=c2c4403a77";
 
 export const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
