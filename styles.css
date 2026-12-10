@@ -666,7 +666,8 @@ img, svg, canvas { display: block; }
 .doc strong { font-weight: 700; }
 .doc a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: rgb(31 27 22 / .3); text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
 .doc a:hover { text-decoration-color: currentColor; }
-.doc-path { font-weight: 600; white-space: nowrap; }
+/* In English each step is joined with &nbsp;, so a path breaks only after an arrow. */
+.doc-path { font-weight: 600; }
 .doc-mail {
   display: inline-flex; align-items: center; min-height: 52px; margin-top: 20px; padding: 0 26px; border-radius: 999px;
   background: var(--ink); color: var(--paper) !important; text-decoration: none !important; font: 700 16px/1 "Jakarta";
@@ -686,7 +687,6 @@ img, svg, canvas { display: block; }
   .picker { transform: none; opacity: 0; transition: opacity .2s; }
   .picker.is-up { opacity: 1; }
 }
-:is(:lang(ja), :lang(zh)) .doc-path { white-space: normal; }
 .nw { white-space: nowrap; }
 /* Short display text in Japanese breaks between phrases (Chrome, Edge); Safari keeps its normal breaks. */
 :lang(ja) .lede, :lang(ja) .body-lg, :lang(ja) .doc-lead, :lang(ja) .step p, :lang(ja) .reflection-past, :lang(ja) .lookback { word-break: auto-phrase; }
