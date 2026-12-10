@@ -159,7 +159,7 @@ function init(view) {
   }
 
   // ---- dragging ----
-  let drag = null, moved = false;
+  let drag = null, moved = false, held = null;
   view.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     cancelAnimationFrame(raf);
@@ -170,13 +170,21 @@ function init(view) {
   });
   view.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.px, dy = e.clientY - drag.py;
-    if (!moved && Math.hypot(dx, dy) < 6) return;
+    // the button was let go outside the view before the drag began: never follow a loose mouse
+    if (e.pointerType === "mouse" && !(e.buttons & 1)) return end(e);
+    if (!moved && Math.hypot(e.clientX - drag.px, e.clientY - drag.py) < 6) return;
     if (!moved) {
       moved = true;
+      cancelAnimationFrame(raf);  // nothing else moves the board while a hand holds it
       view.setPointerCapture(e.pointerId);
       view.classList.add("is-dragging", "was-dragged");
+      // the reply you grabbed stays lifted in your hand, rather than dropping as the drag starts
+      held = board.querySelector(".voice:hover");
+      held?.classList.add("is-held");
+      // start from here, so the board doesn't leap the 6px it took to tell a drag from a click
+      drag.px = e.clientX; drag.py = e.clientY;
     }
+    const dx = e.clientX - drag.px, dy = e.clientY - drag.py;
     x = rubber(drag.ox + dx, minX(), hiX(), W);
     y = e.pointerType === "touch" ? y : rubber(drag.oy + dy, minY(), hiY(), H);
     drag.hist.push([e.timeStamp, e.clientX, e.clientY]);
@@ -186,6 +194,7 @@ function init(view) {
   const end = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     view.classList.remove("is-dragging");
+    held?.classList.remove("is-held"); held = null;
     // the speed of the last 100 ms only: drag, stop, let go, and the board stays where it is
     const h = drag.hist.filter((s) => e.timeStamp - s[0] < 100), a = h[0], b = h[h.length - 1];
     const dt = h.length > 1 ? b[0] - a[0] : 0, fresh = h.length > 1 && e.timeStamp - b[0] < 50;
@@ -205,12 +214,19 @@ function init(view) {
   view.addEventListener("dragstart", (e) => e.preventDefault());
 
   // sideways trackpad scrolling, or shift + wheel
+  // a gesture that starts sideways stays sideways until it pauses, so its wobble and momentum
+  // never flip between panning the board and scrolling the page
+  let wheelUntil = 0, wheelSide = false;
   view.addEventListener("wheel", (e) => {
-    const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2 || e.shiftKey;
-    if (!sideways) return;
+    if (e.ctrlKey || drag) return;  // pinch zoom; or a hand is already on the board
+    const now = e.timeStamp;
+    if (now > wheelUntil) wheelSide = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2 || e.shiftKey;
+    wheelUntil = now + 160;
+    if (!wheelSide) return;
     e.preventDefault();
     cancelAnimationFrame(raf);
-    x = clampX(x - (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX));
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? W : 1;
+    x = clampX(x - unit * (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX));
     view.classList.add("was-dragged");
     apply();
   }, { passive: false });
@@ -224,7 +240,8 @@ function init(view) {
   });
   view.addEventListener("focusin", (e) => {
     const card = e.target.closest(".voice");
-    if (!card) return;
+    // only for the keyboard: a mouse press on a name focuses it too, and must not pan the board
+    if (!card || drag || !e.target.matches(":focus-visible")) return;
     view.scrollLeft = view.scrollTop = 0;  // focusing may scroll the clipped view itself
     const cx = card.offsetLeft + card.offsetWidth / 2, cy = card.offsetTop + card.offsetHeight / 2;
     panTo(W / 2 - cx, H / 2 - cy);

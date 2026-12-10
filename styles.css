@@ -617,7 +617,7 @@ img, svg, canvas { display: block; }
 .voice[data-reveal].is-in.is-settled { transition: opacity .3s var(--out), transform .5s var(--spring); }
 .voice .voice-sticker { transition: transform .6s var(--spring); }
 @media (hover: hover) and (pointer: fine) {
-  .voice[data-reveal].is-in:hover { transform: rotate(0deg) translateY(-6px); }
+  .voice[data-reveal].is-in:hover, .voice[data-reveal].is-in.is-held { transform: rotate(0deg) translateY(-6px); }
   .voice:hover .voice-sticker { transform: rotate(calc(var(--tilt) * -5 + 12deg)) scale(1.12); }
 }
 
