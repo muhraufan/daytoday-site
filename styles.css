@@ -118,7 +118,7 @@ img, svg, canvas { display: block; }
 /* The language switcher (web/tools/translate.mjs writes it): a <details> menu, each language in its own name. */
 /* 12px from the section links on wide screens, 8px from the Join button everywhere. */
 .lang { position: relative; margin-left: -12px; }
-.nav .lang + .capsule { margin-left: -16px; }
+.nav .lang ~ .capsule { margin-left: -16px; }
 /* The section links need about 840px in Japanese and 800px in English; below 880 they go. */
 @media (max-width: 880px) { .nav-links { display: none; } .nav .lang { margin-left: auto; } }
 .lang-btn {
@@ -128,7 +128,7 @@ img, svg, canvas { display: block; }
 }
 .lang-btn::-webkit-details-marker { display: none; }
 .lang-short { display: none; }
-@media (max-width: 480px) { .lang-long { display: none; } .lang-short { display: inline; } .nav { gap: 12px; } .nav .lang + .capsule { margin-left: -4px; } .lang-btn { padding: 0 8px 0 10px; } }
+@media (max-width: 480px) { .lang-long { display: none; } .lang-short { display: inline; } .nav { gap: 12px; } .nav .lang ~ .capsule { margin-left: -4px; } .lang-btn { padding: 0 8px 0 10px; } }
 .brand, .capsule, .lang-btn { white-space: nowrap; }
 .lang { flex: none; }
 .lang-btn svg { width: 14px; height: 14px; transition: transform .25s var(--out); }
@@ -277,6 +277,9 @@ img, svg, canvas { display: block; }
 .lede { margin: 0; max-width: 30em; font: 500 clamp(17px, 1.4vw, 20px)/1.55 "Jakarta"; color: var(--meta); text-wrap: pretty; }
 .lede b { color: var(--ink); font-weight: 700; }
 .hero-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+/* A line under the hero button that only some languages have (empty in English, so hidden). */
+.hero-note { flex-basis: 100%; margin: -12px 0 0; font: 500 14px/1.45 "Jakarta"; color: var(--meta); }
+.hero-note:empty { display: none; }
 .hero-foot > * { opacity: 0; animation: fadeUp .9s var(--out) forwards; }
 .hero-foot > :first-child { animation-delay: 1.25s; }
 .hero-foot > :last-child { animation-delay: 1.35s; }
@@ -558,6 +561,136 @@ img, svg, canvas { display: block; }
 .tenet p { margin: 12px 0 0; color: var(--meta); font: 500 17px/1.55 "Jakarta"; max-width: 30em; }
 .tenet-glyph { position: absolute; left: 0; top: 34px; width: 44px; height: 44px; }
 .tenet-glyph svg { width: 100%; height: 100%; overflow: visible; }
+/* What early users said: replies as speech bubbles, the way the launch film shows them.
+   Each quote in its own language; a translation under it, after a dotted rule (empty: none). */
+.voices { position: relative; padding: clamp(40px, 6vh, 80px) var(--gutter) clamp(96px, 14vh, 160px); max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; }
+.voice-grid { margin-top: clamp(44px, 6vh, 72px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px clamp(24px, 3vw, 44px); align-items: start; }
+.voice { margin: 0; min-width: 0; --spring: cubic-bezier(.34, 1.4, .64, 1); }
+.voice-bubble { position: relative; width: fit-content; max-width: 100%; padding: 22px 26px 24px; border-radius: 30px; background: #fff;
+  box-shadow: 0 0 0 1px rgb(31 27 22 / .05), 0 6px 14px rgb(150 80 20 / .07), 0 34px 60px -28px rgb(150 80 20 / .38); }
+/* the tail, curving down towards the person */
+.voice-bubble::after { content: ""; position: absolute; left: 34px; bottom: -15px; width: 26px; height: 18px; background: #fff;
+  clip-path: path("M0 0H26C19 3 11 9 3 18C6 11 6 5 0 0Z"); }
+.voice blockquote { margin: 0; font: 600 21px/1.4 "Jakarta"; letter-spacing: -0.018em; text-wrap: pretty; overflow-wrap: anywhere; color: var(--ink); }
+.voice:not(.voice-lead) blockquote { text-wrap: balance; }
+.voice-l blockquote { font-size: clamp(25px, 2.2vw, 31px); line-height: 1.25; letter-spacing: -0.025em; }
+.voice-xl blockquote { font-size: clamp(32px, 3.2vw, 46px); line-height: 1.12; letter-spacing: -0.035em; }
+.voice blockquote:lang(ja), .voice blockquote:lang(zh) { letter-spacing: 0; line-height: 1.5; }
+.voice-xl blockquote:lang(ja), .voice-xl blockquote:lang(zh), .voice-l blockquote:lang(zh), .voice-l blockquote:lang(ja) { line-height: 1.3; }
+.voice-tr { margin: 16px 0 0; padding-top: 13px; font: 500 15px/1.5 "Jakarta"; color: var(--meta); text-wrap: pretty;
+  background: linear-gradient(to right, var(--rule) 3px, transparent 3px) 0 0 / 6px 1px repeat-x; }
+.voice-tr:has(> .voice-tr-text:empty) { display: none; }
+.voice figcaption { display: flex; align-items: center; gap: 12px; margin: 24px 0 0 14px; min-width: 0; }
+.voice-face { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #EFE7DA;
+  box-shadow: 0 0 0 2.5px #fff, 0 4px 10px rgb(150 80 20 / .18); }
+.voice-initial { display: grid; place-items: center; background: #DCE6FF; color: #4A5A86; font: 700 18px/1 "Jakarta"; }
+.voice-who { display: grid; min-width: 0; }
+.voice-name { font: 600 15px/1.25 "Jakarta"; color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-name::after { content: ""; position: absolute; inset: 0; } /* the whole person is the link */
+.voice figcaption { position: relative; }
+.voice-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.voice-handle { font: 500 13px/1.3 "Jakarta"; color: var(--lead); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-sticker { position: absolute; top: -20px; right: -14px; width: 50px; height: 50px; transform: rotate(calc(var(--tilt) * -5)); }
+.voice-sticker svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 6px rgb(150 80 20 / .2)); }
+
+/* the long one first: across the page, a touch of the sunny sky in its corner */
+.voice.voice-lead { grid-column: 1 / -1; max-width: 980px; }
+.voice-lead .voice-bubble { padding: clamp(26px, 3vw, 40px) clamp(26px, 3.4vw, 48px) clamp(28px, 3vw, 40px); border-radius: 36px;
+  background: radial-gradient(90% 120% at 104% 118%, rgb(255 204 51 / .34), rgb(255 154 77 / .16) 38%, rgb(255 111 145 / .05) 58%, transparent 72%), #fff; }
+.voice-lead blockquote { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.55; max-width: 30em; }
+.voice-lead .voice-tr { font-size: 16px; max-width: 44em; }
+.voice-lead .voice-sticker { width: 60px; height: 60px; top: -24px; right: -18px; }
+
+/* a rhythm: the middle column sits lower, the right one leans right */
+.voice:not(.voice-lead):nth-child(3n) { margin-top: 64px; }
+@media (min-width: 1001px) {
+  .voice:not(.voice-lead):nth-child(3n+1) .voice-bubble { margin-left: auto; }
+  .voice:not(.voice-lead):nth-child(3n+1) .voice-bubble::after { left: auto; right: 34px; transform: scaleX(-1); }
+  .voice:not(.voice-lead):nth-child(3n+1) figcaption { flex-direction: row-reverse; text-align: right; margin: 24px 14px 0 0; }
+}
+
+/* in they come, one after another, each settling at its own tilt */
+.voice[data-reveal] { opacity: 0; transform: translateY(34px) scale(.9) rotate(calc(var(--tilt) * 4));
+  transition: opacity .5s var(--out) calc(var(--d) * 110ms), transform .9s var(--spring) calc(var(--d) * 110ms); }
+.voice[data-reveal].is-in { opacity: 1; transform: rotate(var(--tilt)); }
+/* once in, no more waiting its turn: hover and back answer at once */
+.voice[data-reveal].is-in.is-settled { transition: opacity .3s var(--out), transform .5s var(--spring); }
+.voice .voice-sticker { transition: transform .6s var(--spring); }
+@media (hover: hover) and (pointer: fine) {
+  .voice[data-reveal].is-in:hover { transform: rotate(0deg) translateY(-6px); }
+  .voice:hover .voice-sticker { transform: rotate(calc(var(--tilt) * -5 + 12deg)) scale(1.12); }
+}
+
+@media (max-width: 1000px) {
+  .voice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .voice:not(.voice-lead):nth-child(3n) { margin-top: 0; }
+  .voice:not(.voice-lead):nth-child(2n+1) { margin-top: 56px; }
+}
+/* on a phone, a conversation: the bubbles take turns left and right */
+@media (max-width: 640px) {
+  .voice-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .voice:not(.voice-lead):nth-child(2n+1) { margin-top: 0; }
+  .voice:not(.voice-lead) { max-width: 88%; }
+  .voice:not(.voice-lead):nth-child(2n+1) { justify-self: end; }
+  .voice:not(.voice-lead):nth-child(2n+1) .voice-bubble { margin-left: auto; }
+  .voice:not(.voice-lead):nth-child(2n+1) .voice-bubble::after { left: auto; right: 34px; transform: scaleX(-1); }
+  .voice:not(.voice-lead):nth-child(2n+1) figcaption { flex-direction: row-reverse; text-align: right; margin: 24px 14px 0 0; }
+  .voice-bubble { padding: 18px 20px 20px; border-radius: 26px; }
+  .voice-lead .voice-bubble { border-radius: 30px; }
+  .voice-sticker { width: 42px; height: 42px; top: -18px; right: -8px; }
+  .voice[data-reveal] { transition-delay: 0ms; }
+}
+/* The canvas (js/voices.js): the whole width of the window, a dot grid that moves with the
+   board like Figma's, edges that fade so there's clearly more, and a hint until the first drag. */
+.voice-hint { display: none; }
+.voice.voice-lead-out { margin-top: clamp(36px, 5vh, 56px); }
+.voice-canvas.is-on { position: relative; width: 100vw; margin: clamp(24px, 4vh, 48px) 0 0 calc(50% - 50vw); overflow: hidden; outline: none;
+  cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect; }
+.voice-canvas.is-on:focus-visible { box-shadow: inset 0 0 0 2px rgb(31 27 22 / .35); }
+.voice-canvas.is-dragging { cursor: grabbing; }
+/* the dot grid is its own layer, moved by transform (js/voices.js), so panning never repaints the view */
+.voice-dots { position: absolute; inset: -26px; pointer-events: none; will-change: transform;
+  background-image: radial-gradient(circle, rgb(31 27 22 / .13) 1.15px, transparent 1.6px); background-size: 26px 26px; }
+.voice-canvas.is-dragging .voice { pointer-events: none; }
+.voice-canvas.is-on .voice-grid { display: block; position: absolute; left: 0; top: 0; margin: 0; gap: 0; will-change: transform; }
+.voice-canvas.is-on .voice { position: absolute; margin: 0 !important; width: max-content; max-width: 320px; }
+.voice-canvas.is-on .voice-xl { max-width: 300px; }
+.voice-canvas.is-on .voice.voice-lead { max-width: min(600px, 100vw - 72px); }
+.voice-canvas.is-on .voice-lead blockquote { font-size: clamp(20px, 1.7vw, 24px); }
+.voice-canvas.is-on .voice:not(.voice-lead) { justify-self: auto; }
+.voice-canvas.is-on .voice-name { pointer-events: auto; cursor: pointer; }
+.voice-canvas.is-on .voice-hint { display: block; position: absolute; left: 50%; bottom: clamp(18px, 4vh, 34px); transform: translateX(-50%);
+  margin: 0; padding: 9px 16px 10px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 600 13px/1 "Jakarta";
+  letter-spacing: -0.005em; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 22px rgb(31 27 22 / .22);
+  opacity: 0; transform: translateX(-50%) translateY(10px); transition: opacity .5s var(--out), transform .6s var(--out); }
+/* the hint comes in once the first replies have, and goes at the first drag */
+.voice-canvas.is-seen:not(.was-dragged) .voice-hint { opacity: 1; transform: translateX(-50%); transition-delay: .9s; }
+@media (max-width: 700px), (pointer: coarse) {
+  /* smaller on a phone, so a few are in view at once and more peek in from the sides */
+  .voice-canvas.is-on .voice { max-width: 230px; }
+  .voice-canvas.is-on .voice-bubble { padding: 14px 16px 15px; border-radius: 22px; }
+  .voice-canvas.is-on .voice blockquote { font-size: 16px; line-height: 1.4; }
+  .voice-canvas.is-on .voice-l blockquote { font-size: 20px; line-height: 1.25; }
+  .voice-canvas.is-on .voice-xl blockquote { font-size: 27px; line-height: 1.12; }
+  .voice-canvas.is-on .voice-tr { font-size: 13px; margin-top: 11px; padding-top: 9px; }
+  .voice-canvas.is-on .voice figcaption { margin: 19px 0 0 10px; gap: 9px; }
+  .voice-canvas.is-on .voice:nth-child(2n+1) figcaption { margin: 19px 10px 0 0; }
+  .voice-canvas.is-on .voice-face { width: 34px; height: 34px; }
+  .voice-canvas.is-on .voice-name { font-size: 13px; }
+  .voice-canvas.is-on .voice-handle { font-size: 11.5px; }
+  .voice-canvas.is-on .voice-bubble::after { left: 24px; bottom: -12px; width: 21px; height: 14px; }
+  .voice-canvas.is-on .voice:nth-child(2n+1) .voice-bubble::after { left: auto; right: 24px; }
+  .voice-canvas.is-on .voice-sticker { width: 36px; height: 36px; top: -15px; right: -9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice[data-reveal] { transform: rotate(var(--tilt)); transition: opacity .4s linear; }
+  .voice[data-reveal].is-in:hover { transform: rotate(var(--tilt)); }
+}
+
 [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--out), transform 1s var(--out); }
 [data-reveal].is-in { opacity: 1; transform: none; }
 [data-reveal] .tenet-glyph svg { transform: rotate(var(--tilt)) scale(.3); opacity: 0; transition: transform .7s cubic-bezier(.34, 1.56, .64, 1) .25s, opacity .3s .25s; }
@@ -668,6 +801,9 @@ img, svg, canvas { display: block; }
 .doc a:hover { text-decoration-color: currentColor; }
 /* In English each step is joined with &nbsp;, so a path breaks only after an arrow. */
 .doc-path { font-weight: 600; }
+
+/* Beta or App Store launch (tools/phase.mjs). Locally both are in the page; ?launch shows the launch. */
+html:not(.launch) [data-phase="launch"], html.launch [data-phase="beta"] { display: none !important; }
 .doc-mail {
   display: inline-flex; align-items: center; min-height: 52px; margin-top: 20px; padding: 0 26px; border-radius: 999px;
   background: var(--ink); color: var(--paper) !important; text-decoration: none !important; font: 700 16px/1 "Jakarta";

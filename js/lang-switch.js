@@ -1,5 +1,14 @@
 // Every page loads this file, so it also brings the Japanese and Chinese heading fit.
-import "./fit-headings.js?v=31bc425d94";
+import "./fit-headings.js?v=f9b7de37a4";
+
+// Local preview of the App Store launch (tools/phase.mjs): add ?launch to the URL. Deployed pages hold one phase only.
+if (new URLSearchParams(location.search).has("launch")) {
+  document.documentElement.classList.add("launch");
+  // The deploy writes the launch day; the preview shows today in its place.
+  const d = new Date(), en = document.documentElement.lang.startsWith("en");
+  const date = en ? `${d.getDate()} ${d.toLocaleString("en-GB", { month: "long" })} ${d.getFullYear()}` : `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+  for (const el of document.querySelectorAll(".doc-meta")) el.textContent = el.textContent.replace("LAUNCHDATE", date);
+}
 
 // The language switcher is a <details> menu (web/tools/translate.mjs writes it), so it works without this.
 // This only closes it the way a menu should: on a click outside, on Escape, and when focus leaves it.
