@@ -128,4 +128,17 @@ export default {
     ],
     looks: ["这个冬天最好喝的一锅汤。", "小雅发来了新家的照片。", "机票晚一周买更便宜。算了。"],
   },
+  // The Android waitlist form (join.js). Words: brand/copy/zh-Hans/site.md, "Android waitlist".
+  android: {
+    joined: "你已加入名单。",
+    exists: "你已经在名单上了。",
+    noteJoined: "欢迎邮件已经发出。下一封邮件，会在 Day to Day 上架 Google Play 时发给你。",
+    noteExists: "Day to Day 上架 Google Play 时，我会告诉你。",
+    error: {
+      email: "这个邮箱地址好像不对。请检查后再试一次。",
+      busy: "这个网络的尝试次数太多了。请一小时后再试。",
+      server: "没能加入名单。请稍后再试一次。",
+      closed: "等候名单已经关闭。Day to Day 已上架 Google Play。",
+    },
+  },
 };

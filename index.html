@@ -25,7 +25,9 @@
 <link rel="alternate" hreflang="x-default" href="https://daytoday.muhraufan.com/">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/PlusJakartaSans-SemiBold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=d62cd74811">
+<link rel="stylesheet" href="/styles.css?v=2ffd0cfa58">
+<!-- On an Android phone: the header button leads to the Android waitlist instead of the App Store, and the hero keeps the App Store button with the waitlist beside it (styles.css .for-android) -->
+<script>if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("is-android");</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Day to Day", "alternateName": "Day to Day: To do, and done", "url": "https://daytoday.muhraufan.com/", "downloadUrl": "https://apps.apple.com/app/id6843531792", "operatingSystem": "iOS 26.0 or later", "applicationCategory": "LifestyleApplication", "contentRating": "4+", "inLanguage": ["en", "ja", "zh-Hans"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Raufan", "url": "https://muhraufan.com"}}</script>
 </head>
 <body>
@@ -69,7 +71,8 @@
     <ul class="lang-menu"><li><a href="/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li></ul>
   </details>
   <!-- /lang-switch -->
-  <a class="capsule capsule-sm" href="https://apps.apple.com/app/id6843531792" data-t="launch.nav.join">Download</a>
+  <a class="capsule capsule-sm for-ios" href="https://apps.apple.com/app/id6843531792" data-t="launch.nav.join">Download</a>
+  <a class="capsule capsule-sm for-android" href="#android" data-t="android.nav.join">Android waitlist</a>
 </header>
 
 <main id="main">
@@ -90,8 +93,10 @@
         <p class="lede" data-t="hero.lede">A journal with only two tenses: <b>today</b> and <b>before</b>. Each morning, one sentence about the day ahead. When the day ends, it settles into a small sky.</p>
         <div class="hero-actions">
           <a class="capsule" href="https://apps.apple.com/app/id6843531792" data-t="launch.hero.join">Get it on the App Store</a>
+          <a class="capsule for-android" href="#android" data-t="android.hero.join">Join the Android waitlist</a>
           <a class="text-link" href="#a-day"><span data-t="hero.seeDay">See how a day goes</span> <span data-glyph="arrowDown"></span></a>
-          <p class="hero-note" data-t="launch.hero.note"></p>
+          <p class="hero-note for-ios" data-t="launch.hero.note"></p>
+          <p class="hero-note for-android" data-t="android.hero.note">On iPhone now. Android is next.</p>
         </div>
       </div>
     </div>
@@ -629,6 +634,18 @@
         <a class="capsule" href="https://apps.apple.com/app/id6843531792" data-t="launch.closing.join">Get it on the App Store</a>
       </div>
       <p class="closing-note" data-t="launch.closing.note">For iPhone with iOS 26 or later, in every App Store except mainland China’s.</p>
+      <!-- The Android waitlist (server/: POST /api/android/join; words in brand/copy/android-waitlist.md) -->
+      <form class="join" id="android" data-join="android" novalidate aria-labelledby="android-lead">
+        <p class="join-lead" id="android-lead"><b data-t="android.eyebrow">On Android?</b> <span data-t="android.body">Day to Day is coming to Android. Leave your email, and I’ll tell you when it’s on Google Play.</span></p>
+        <div class="join-field">
+          <label class="visually-hidden" for="android-email" data-t="android.label">Email address</label>
+          <input id="android-email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Your email" data-t-attr="placeholder:android.placeholder" required>
+          <button class="capsule" type="submit" data-t="android.join">Join the waitlist</button>
+          <p class="join-done" tabindex="-1" aria-hidden="true"></p>
+        </div>
+        <div class="join-trap" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="join-note" data-join-note role="status" data-t="android.note">Just your email. A welcome note now, one email when it’s on Google Play, then I delete the list.</p>
+      </form>
     </div>
   </section>
 </main>
@@ -649,7 +666,7 @@
 
 <canvas class="band" data-band aria-hidden="true"></canvas>
 
-<script type="module" src="/js/main.js?v=d62cd74811"></script>
+<script type="module" src="/js/main.js?v=2ffd0cfa58"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7990801b5e6f443d8aebad3f4b5cddba"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

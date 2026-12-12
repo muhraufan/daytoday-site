@@ -65,6 +65,19 @@ export default {
     written: (d, t) => `${d} · written ${t}`,
     lookingBack: "Looking back",
   },
+  // The Android waitlist form (join.js). Words: brand/copy/android-waitlist.md §1.
+  android: {
+    joined: "You’re on the list.",
+    exists: "You’re already on the list.",
+    noteJoined: "A welcome note is on its way. The next email comes when Day to Day is on Google Play.",
+    noteExists: "You’ll hear from me when Day to Day is on Google Play.",
+    error: {
+      email: "That email doesn’t look right. Check it and try again.",
+      busy: "Too many tries from here. Try again in an hour.",
+      server: "Couldn’t reach the list. Try again in a moment.",
+      closed: "The waitlist is closed. Day to Day is on Google Play.",
+    },
+  },
   glance: {
     allDone: "All done",
     count: (n, done) => `${n} things · ${done} done`,

@@ -1,9 +1,10 @@
-import { FEELINGS, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=d62cd74811";
-import { makeSky, makeBand } from "./sky.js?v=d62cd74811";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion, weatherWord } from "./sentence.js?v=d62cd74811";
-import { T } from "./i18n.js?v=d62cd74811";
-import "./lang-switch.js?v=d62cd74811";
-import "./voices.js?v=d62cd74811";
+import { FEELINGS, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=2ffd0cfa58";
+import { makeSky, makeBand } from "./sky.js?v=2ffd0cfa58";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion, weatherWord } from "./sentence.js?v=2ffd0cfa58";
+import { T } from "./i18n.js?v=2ffd0cfa58";
+import "./lang-switch.js?v=2ffd0cfa58";
+import "./voices.js?v=2ffd0cfa58";
+import "./join.js?v=2ffd0cfa58";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

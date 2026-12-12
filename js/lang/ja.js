@@ -129,4 +129,17 @@ export default {
     ],
     looks: ["この冬いちばんの豚汁だった。", "ユイから新しい部屋の写真が届いた。", "航空券、一週間後のほうが安かった。まあいいか。"],
   },
+  // The Android waitlist form (join.js). Words: brand/copy/ja/site.md, "Android waitlist".
+  android: {
+    joined: "登録できました。",
+    exists: "このアドレスは登録済みです。",
+    noteJoined: "登録のお礼をお送りしました。次のメールは、Google Playで配信を始めたときです。",
+    noteExists: "Google Playで配信を始めたら、お知らせします。",
+    error: {
+      email: "メールアドレスが正しくないようです。確認して、もう一度お試しください。",
+      busy: "この接続からの試行が多すぎます。1時間ほどしてから、もう一度お試しください。",
+      server: "登録できませんでした。少ししてから、もう一度お試しください。",
+      closed: "案内リストの受付は終了しました。Day to DayはGoogle Playで配信中です。",
+    },
+  },
 };

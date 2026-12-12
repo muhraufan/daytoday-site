@@ -707,6 +707,48 @@ img, svg, canvas { display: block; }
 
 .closing-note { margin: 14px 0 0; font: 500 14px/1.45 "Jakarta"; color: var(--meta); text-wrap: pretty; }
 
+/* The Android waitlist (js/join.js): one white pill holding the field and the button, like the old beta form. */
+.join { margin-top: clamp(40px, 6vh, 64px); max-width: 480px; scroll-margin-top: 120px; }
+.join-lead { margin: 0 0 16px; font: 500 16px/1.5 "Jakarta"; color: var(--meta); max-width: 30em; text-wrap: pretty; }
+.join-lead b { color: var(--ink); font-weight: 700; }
+.join-field {
+  position: relative; display: flex; align-items: center; gap: 6px;
+  height: 60px; padding: 6px 6px 6px 22px; border-radius: 999px;
+  background: #fff; box-shadow: var(--warm-shadow), inset 0 0 0 1px rgb(31 27 22 / .08);
+  transition: box-shadow .3s var(--out);
+}
+.join-field:focus-within { box-shadow: var(--warm-shadow), inset 0 0 0 2px var(--ink); }
+.join-field input {
+  flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; background: none; outline: none;
+  font: 500 17px/1 "Jakarta"; color: var(--ink);
+}
+.join-field input::placeholder { color: var(--ghost); }
+.join-field .capsule { height: 48px; padding: 0 22px; background: var(--ink); color: #fff; box-shadow: none; cursor: pointer; border: 0; flex: none; }
+.join-field .capsule:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .join-field .capsule:hover { box-shadow: 0 8px 20px rgb(31 27 22 / .22); } }
+.join-field .capsule:active { transform: scale(.97); }
+.join.is-sending .capsule { opacity: .6; pointer-events: none; }
+.join-done {
+  position: absolute; inset: 0; margin: 0; display: flex; align-items: center; padding: 0 24px;
+  font: 700 17px/1 "Jakarta"; opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity .3s var(--out) .12s, transform .4s var(--out) .12s;
+}
+.join-field input, .join-field .capsule { transition: opacity .2s var(--out), transform .16s var(--out), box-shadow .3s var(--out); }
+.join.is-done .join-field input, .join.is-done .join-field .capsule { opacity: 0; pointer-events: none; }
+.join.is-done .join-done { opacity: 1; transform: none; }
+.join.is-done .join-field { box-shadow: var(--warm-shadow), inset 0 0 0 1px rgb(31 27 22 / .08); }
+.join-done:focus { outline: none; }
+.join-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.join-note { margin: 14px 0 0 22px; font: 500 14px/1.45 "Jakarta"; color: var(--meta); text-wrap: pretty; }
+.join-note.is-error { color: var(--ink); font-weight: 700; }
+@media (max-width: 480px) {
+  .join-field { height: 56px; padding-left: 18px; }
+  .join-field .capsule { height: 44px; padding: 0 16px; font-size: 14px; }
+  .join-note { margin-left: 18px; }
+}
+/* iPhone things for everyone else; on an Android phone (the class is set in the page's head), Android things */
+html:not(.is-android) .for-android, html.is-android .for-ios { display: none !important; }
+
 /* ---------- Footer ---------- */
 
 .footer {
