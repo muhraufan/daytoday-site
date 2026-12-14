@@ -69,7 +69,7 @@ export default {
   android: {
     joined: "You’re on the list.",
     exists: "You’re already on the list.",
-    noteJoined: "A welcome note is on its way. The next email comes when Day to Day is on Google Play.",
+    noteJoined: "A welcome note is on its way. I’ll write again when Day to Day is on Google Play.",
     noteExists: "You’ll hear from me when Day to Day is on Google Play.",
     error: {
       email: "That email doesn’t look right. Check it and try again.",

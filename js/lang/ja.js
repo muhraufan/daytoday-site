@@ -133,7 +133,7 @@ export default {
   android: {
     joined: "登録できました。",
     exists: "このアドレスは登録済みです。",
-    noteJoined: "登録のお礼をお送りしました。次のメールは、Google Playで配信を始めたときです。",
+    noteJoined: "登録のお礼をお送りしました。Google Playで配信を始めたら、またご連絡します。",
     noteExists: "Google Playで配信を始めたら、お知らせします。",
     error: {
       email: "メールアドレスが正しくないようです。確認して、もう一度お試しください。",

@@ -132,7 +132,7 @@ export default {
   android: {
     joined: "你已加入名单。",
     exists: "你已经在名单上了。",
-    noteJoined: "欢迎邮件已经发出。下一封邮件，会在 Day to Day 上架 Google Play 时发给你。",
+    noteJoined: "欢迎邮件已经发出。Day to Day 上架 Google Play 时，我会再写信给你。",
     noteExists: "Day to Day 上架 Google Play 时，我会告诉你。",
     error: {
       email: "这个邮箱地址好像不对。请检查后再试一次。",
