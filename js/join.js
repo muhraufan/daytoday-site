@@ -2,7 +2,7 @@
 // POST /api/android/join) with the page's language, so its emails come in that language.
 // Built like the old beta form: one pill, the field turns into "You're on the list." when it's done.
 
-import { T, LANG } from "./i18n.js?v=b1daa6f2f8";
+import { T, LANG } from "./i18n.js?v=0b6a7e88da";
 
 const form = document.querySelector('[data-join="android"]');
 if (form) init(form);
