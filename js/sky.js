@@ -3,7 +3,7 @@
 // (Sweep.metal, itself a port of glimm's band: https://glimm.dev, MIT licence,
 // Copyright (c) 2026 Noman Ijaz - iamnoman.com), as WebGL2 shaders.
 
-import { meshColors, toLab, toned, toneAt, bandColors } from "./color.js?v=dca1ae0def";
+import { meshColors, toLab, toned, toneAt, bandColors } from "./color.js?v=b1daa6f2f8";
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
