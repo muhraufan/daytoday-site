@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-t="privacy.head.title">Privacy · Day to Day</title>
-<meta data-t-attr="content:privacy.head.description" name="description" content="Day to Day has no account, no ads, no analytics and no tracking. Your days stay on your iPhone, and in your own iCloud if you sync.">
+<meta data-t-attr="content:privacy.head.descriptionPhotos" name="description" content="Day to Day has no account, no ads and no tracking. Your days stay on your phone, and in your own iCloud or Google backup if you use one.">
 <meta name="theme-color" content="#FBF7F0">
 <meta name="apple-itunes-app" content="app-id=6843531792">
 <meta data-t-attr="content:privacy.head.ogTitle" property="og:title" content="Privacy · Day to Day">
-<meta data-t-attr="content:privacy.head.ogDescription" property="og:description" content="Your days stay on your iPhone, and in your own iCloud if you sync. I can’t see them.">
+<meta data-t-attr="content:privacy.head.ogDescriptionAndroid" property="og:description" content="Your days stay on your phone, and in your own iCloud or Google backup if you use one. I can’t see them.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://daytoday.muhraufan.com/privacy/">
 <meta property="og:site_name" content="Day to Day">
@@ -44,13 +44,13 @@
 
 <main id="main" class="doc" data-t="privacy.main">
   <h1>Privacy</h1>
-  <p class="doc-meta">Updated 14 December 2026</p>
+  <p class="doc-meta">Updated 21 December 2026</p>
 
-  <p class="doc-lead">Your days are yours. Day to Day has no account, no ads, no analytics and no tracking. What you write stays on your iPhone, and in your own iCloud if you sync. I can’t see any of it.</p>
+  <p class="doc-lead">Your days are yours. Day to Day has no account, no ads and no tracking. What you write stays on your phone, and in your own iCloud or Google backup if you use one. I can’t see any of it.</p>
 
-  <p>I’m Raufan, an independent designer, and I make Day to Day. This page covers the iPhone app, this website, the beta list and the Android waitlist. If anything here is unclear, write to <a href="mailto:hello@muhraufan.com">hello@muhraufan.com</a>.</p>
+  <p>I’m Raufan, an independent designer, and I make Day to Day. This page covers the iPhone app, the Android app, this website, the beta list and the Android waitlist. If anything here is unclear, write to <a href="mailto:hello@muhraufan.com">hello@muhraufan.com</a>.</p>
 
-  <h2>The app</h2>
+  <h2>The iPhone app</h2>
 
   <h3>What you write stays with you</h3>
   <p>Your sentences, feelings, notes and evening reflections are saved in a file on your iPhone. The app’s widgets and notifications read the same file, on the same phone. The app has no server of its own, and it never sends your days to me.</p>
@@ -86,6 +86,54 @@
     <li><strong>iCloud copy.</strong> If you turned sync off and want the iCloud copy gone too, delete it in your iPhone’s <span class="doc-path">Settings&nbsp;→ [your&nbsp;name]&nbsp;→ iCloud&nbsp;→ Storage</span>, then Day to Day.</li>
   </ul>
   <p>Deleting the app removes its file from your iPhone.</p>
+
+  <div>
+  <h2>The Android app</h2>
+
+  <h3>What you write stays with you</h3>
+  <p>Your sentences, feelings, notes and evening reflections are saved in the app’s own storage on your phone, with your settings. The widgets, the Quick Settings tile and the notifications read the same storage, on the same phone. The app has no server of its own and no account, and it never sends your days to me.</p>
+  <p>Photos you add to a day are saved with it, in the app’s storage on your phone. The app gets only the photos you choose in your phone’s picker, never the rest of your photos. Cutting a photo’s subject out into a sticker happens on your phone, with Google’s ML Kit, and the photo never leaves it.</p>
+
+  <h3>Google backup</h3>
+  <p>If your phone backs up to your Google Account, Android includes your days and settings, so a new phone can have them. The photos on your days aren’t in this backup, because it has a size limit. To keep a copy of them, export your days as JSON. Moving to a new phone with a cable or over Wi-Fi carries your days and their photos. The lock isn’t included: on a new phone, Day to Day opens unlocked until you turn the lock on again. Google keeps this backup, not me, and I can’t see it. Google’s <a href="https://policies.google.com/privacy">privacy policy</a> covers it. You can turn backup off in your phone’s settings.</p>
+
+  <h3>Notifications and reminders</h3>
+  <p>The morning and evening nudges and the reminders for timed things are scheduled on your phone. Their words come from your own day, on the phone, and nothing is sent from a server. If you answer the evening nudge from the notification, your line is saved on the phone, like anything you type.</p>
+
+  <h3>What the app can use</h3>
+  <p>Google Play lists these permissions for Day to Day. Each one is for:</p>
+  <ul>
+    <li><strong>Notifications:</strong> the nudges and reminders.</li>
+    <li><strong>Alarms and reminders:</strong> so each reminder comes at its time.</li>
+    <li><strong>Starting after a restart:</strong> so your reminders are set again when your phone turns back on.</li>
+    <li><strong>Fingerprint or face:</strong> the lock, only if you turn it on.</li>
+    <li><strong>Vibration:</strong> the small taps you feel as you use the app.</li>
+    <li><strong>Full network access:</strong> to reach Google Play, for the Supporter Pack and the rating card, and for Google’s ML Kit, which sends Google the diagnostics described below. Your days and photos never go through it.</li>
+  </ul>
+  <p>Google Play also lists a few permissions that Google’s and Android’s own code needs: viewing network connections, for Google Play, and keeping the phone awake and running in the foreground, so the home screen widget can update itself. None of them sends your days anywhere.</p>
+
+  <h3>The lock</h3>
+  <p>If you turn on the lock, Android checks your fingerprint, face or screen lock. The app only learns whether it worked. It never sees your fingerprint or face data.</p>
+
+  <h3>The Supporter Pack</h3>
+  <p>The Supporter Pack is an in-app purchase through Google Play. Google handles the payment, and I never see your card or payment details. The app only asks Google Play whether you own the pack, so it can turn the extras on, and turn them on again on a new phone with the same Google Account. Google’s <a href="https://policies.google.com/privacy">privacy policy</a> covers Google Play purchases.</p>
+
+  <h3>Ratings</h3>
+  <p>If the app asks you for a rating, the card is Google Play’s own. The app never sees what you rate or write.</p>
+
+  <h3>Ads, tracking and diagnostics</h3>
+  <p>The app contains no advertising, tracking, analytics or crash-reporting code of its own. Two pieces of code come from Google: Google Play’s, for the purchase and the rating card, and ML Kit, for cutting out photo stickers. Google Play services downloads ML Kit’s model to your phone. ML Kit sends Google diagnostics about how it runs: your phone’s make, model, Android version and machine-learning hardware, the app’s name and version, a device identifier and one for this installation, when ML Kit starts, downloads its model, runs a cut-out and stops, how long a cut-out took, the size and format of the image, ML Kit’s version and settings, and any error codes. Google says the identifiers aren’t meant to identify you or your phone, that it uses all this to see how ML Kit works and is used, and that it doesn’t share it with others. The app can’t turn this off. It never includes your photos or your days. Google’s <a href="https://developers.google.com/ml-kit/android-data-disclosure">ML Kit data disclosure</a> has the details. Nothing in the app tracks you across apps or websites.</p>
+  <p>If your phone shares usage and diagnostics with Google, Google Play may send me anonymous crash reports. You can turn that off in your phone’s Google settings.</p>
+
+  <h3>Export and delete</h3>
+  <ul>
+    <li><strong>Export.</strong> <span class="doc-path">Settings&nbsp;→ Your&nbsp;days</span> exports Markdown, or JSON with your photos. You choose where they go.</li>
+    <li><strong>Import.</strong> <span class="doc-path">Settings&nbsp;→ Your&nbsp;days&nbsp;→ Import&nbsp;from&nbsp;JSON</span> adds the days from an export, made on Android or on an iPhone. You choose the file.</li>
+    <li><strong>Delete a day.</strong> Open the day in Before and choose <span class="doc-path">Delete&nbsp;this&nbsp;day</span>.</li>
+    <li><strong>Delete everything.</strong> <span class="doc-path">Settings&nbsp;→ Your&nbsp;days&nbsp;→ Delete&nbsp;everything</span> removes every day from this phone.</li>
+  </ul>
+  <p>Deleting the app removes its storage from your phone. Your Google backup may keep a copy for a while. You can delete your phone’s backups in Google Drive.</p>
+  </div>
 
   <h2>The website and the email lists</h2>
 
@@ -125,10 +173,10 @@
   <p>Test builds for Android run through Google Play’s testing. If you join the test, I see the Google account you join the testers’ group with. Google runs the group and the test. Any feedback you send through Google Play reaches me. Google’s <a href="https://policies.google.com/privacy">privacy policy</a> covers both.</p>
 
   <h2>Your choices</h2>
-  <p>You can ask what I hold about you, ask me to correct it, or ask me to delete it. For the app there’s nothing to ask about, because your days never reach me. For the beta list or the Android waitlist, write to <a href="mailto:hello@muhraufan.com">hello@muhraufan.com</a> and I’ll reply.</p>
+  <p>You can ask what I hold about you, ask me to correct it, or ask me to delete it. For the apps there’s nothing to ask about, because your days never reach me. For the beta list or the Android waitlist, write to <a href="mailto:hello@muhraufan.com">hello@muhraufan.com</a> and I’ll reply.</p>
 
   <h2>Children</h2>
-  <p>The app collects nothing from anyone, children included. The beta list and the Android waitlist aren’t meant for children under 13.</p>
+  <p>The apps don’t ask who you are, and what you write never reaches me. That’s the same for children. The beta list and the Android waitlist aren’t meant for children under 13.</p>
 
   <h2>Changes</h2>
   <p>If this ever changes, I’ll update this page and the date at the top. If a change touches what the app does with your days, I’ll also say so in the app’s release notes.</p>
