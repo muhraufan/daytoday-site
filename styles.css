@@ -172,6 +172,19 @@ img, svg, canvas { display: block; }
 :lang(zh) .popover-title, :lang(zh) .wx-word, :lang(zh) .brand, :lang(zh) .reflection { letter-spacing: 0; }
 :lang(zh) .reflection { font-style: normal; }
 :lang(zh) .body-lg, :lang(zh) .lede, :lang(zh) .step p:not(.eyebrow), :lang(zh) .doc p, :lang(zh) .doc li { line-height: 1.75; }
+
+/* Traditional Chinese (zh-Hant, Taiwan usage): everything above for Chinese still applies (:lang(zh)
+   matches zh-Hant), but Han characters come from the Traditional fonts, PingFang TC and its kin, whose
+   forms are Taiwan's. Latin letters and digits stay Jakarta. */
+@font-face { font-family: "Jakarta TC"; src: url("assets/fonts/PlusJakartaSans-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Jakarta TC"; src: url("assets/fonts/PlusJakartaSans-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Jakarta TC"; src: url("assets/fonts/PlusJakartaSans-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Jakarta TC"; src: local("PingFang TC Medium"), local("PingFangTC-Medium"), local("Noto Sans TC Medium"), local("NotoSansTC-Medium"), local("Noto Sans CJK TC Medium"), local("Microsoft JhengHei"); font-weight: 500; unicode-range: U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+2018-201D, U+2026; }
+@font-face { font-family: "Jakarta TC"; src: local("PingFang TC Semibold"), local("PingFangTC-Semibold"), local("Noto Sans TC SemiBold"), local("NotoSansTC-SemiBold"), local("Noto Sans CJK TC Bold"), local("Microsoft JhengHei Bold"); font-weight: 600; unicode-range: U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+2018-201D, U+2026; }
+@font-face { font-family: "Jakarta TC"; src: local("PingFang TC Semibold"), local("PingFangTC-Semibold"), local("Noto Sans TC Bold"), local("NotoSansTC-Bold"), local("Noto Sans CJK TC Bold"), local("Microsoft JhengHei Bold"); font-weight: 700; unicode-range: U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+2018-201D, U+2026; }
+:lang(zh-Hant), :lang(zh-Hant) *, :lang(zh-Hant) *::before, :lang(zh-Hant) *::after { font-family: "Jakarta TC", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif !important; }
+:lang(zh-Hant) [lang="en"], :lang(zh-Hant) [lang="ja"] { font-family: "Jakarta", sans-serif !important; }
+:lang(zh-Hant) [lang="zh-Hans"] { font-family: "Jakarta SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif !important; }
 :lang(ja) .sentence, :lang(ja) .display, :lang(ja) .step h2, :lang(ja) .doc h1, :lang(ja) .tenet h3 { font-feature-settings: "palt"; line-break: strict; }
 :lang(ja) .reflection { font-style: normal; }
 :lang(ja) .body-lg, :lang(ja) .lede, :lang(ja) .step p:not(.eyebrow), :lang(ja) .doc p, :lang(ja) .doc li { line-height: 1.75; line-break: strict; }
@@ -846,6 +859,8 @@ html:not(.is-android) .for-android, html.is-android .for-ios { display: none !im
 
 /* Beta or App Store launch (tools/phase.mjs). Locally both are in the page; ?launch shows the launch. */
 html:not(.launch) [data-phase="launch"], html.launch [data-phase="beta"] { display: none !important; }
+/* Words waiting for an app release (tools/phase.mjs): hidden locally, left out of deploys until released. */
+[data-release]:not(html) { display: none !important; }
 .doc-mail {
   display: inline-flex; align-items: center; min-height: 52px; margin-top: 20px; padding: 0 26px; border-radius: 999px;
   background: var(--ink); color: var(--paper) !important; text-decoration: none !important; font: 700 16px/1 "Jakarta";
