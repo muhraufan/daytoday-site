@@ -1,5 +1,5 @@
 // Every page loads this file, so it also brings the Japanese and Chinese heading fit.
-import "./fit-headings.js?v=0b6a7e88da";
+import "./fit-headings.js?v=7c35374765";
 
 // Local preview of the App Store launch (tools/phase.mjs): add ?launch to the URL. Deployed pages hold one phase only.
 if (new URLSearchParams(location.search).has("launch")) {
