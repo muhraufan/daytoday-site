@@ -83,6 +83,25 @@ export default {
     count: (n, done) => `${n} things · ${done} done`,
   },
 
+  // Today as a card (card.js). The app's own words: brand/copy/today-card.md, photo-stickers.md.
+  share: {
+    hintToday: "Tap share to turn today into a card.",
+    hintCard: "Tap a sticker to show its words on the card, or a photo to add it.",
+    shareToday: "Share today",
+    addPhoto: "Add a photo",
+    photo: (n, total) => `Photo ${n} of ${total}`,
+  },
+  // The Supporter Pack (pack.js). Names: brand/copy/sky-palette-names.md.
+  pack: {
+    names: { classic: "Original", film: "Film", riso: "Ink", earth: "Earth", sorbet: "Sorbet", rain: "Rain", storm: "Storm", snow: "Snow" },
+    question: "How did you wake up?",
+    feels: (w) => `Woke up ${w}`,
+    // The sentence is the app's own for the month in pack.js (PosterLine.swift, pattern 6): change both together.
+    // The sample month's title (grey: the year) and sentence (a weather is { w }).
+    posterTitle: ["November", { grey: "2026" }],
+    posterLine: ["November started and ended", { w: "clear" }, ", with a", { w: "sunny" }, " middle."],
+  },
+
   // The demo: the user's own words.
   demo: {
     hero: [
@@ -100,6 +119,15 @@ export default {
         { id: "dent", text: "dentist", glyph: "tooth", time: "15:00", kind: "remember" },
       ],
       reflection: "Long, but good. Mom sounded happy.",
+    },
+    // Today as a card. Two photos go on it (card.js).
+    card: {
+      intentions: [
+        { id: "c-deck", text: "finish the deck", glyph: "document" },
+        { id: "c-water", text: "water the plants", glyph: "leaf" },
+        { id: "c-mom", text: "call Mom", glyph: "phone", done: true },
+      ],
+      remembers: [{ id: "c-dent", text: "dentist", glyph: "tooth", time: "15:00", kind: "remember" }],
     },
     widget: {
       intentions: [

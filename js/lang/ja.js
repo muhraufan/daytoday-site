@@ -78,6 +78,22 @@ export default {
     count: (n, done) => `${n}件・${done}件完了`,
   },
 
+  // Today as a card (card.js) and the Supporter Pack (pack.js). Words: brand/copy/site-card-and-pack-languages.md; the rest are the app's.
+  share: {
+    hintToday: "共有ボタンをタップすると、今日がカードになります。",
+    hintCard: "ステッカーをタップすると言葉が、\n写真をタップすると写真がカードに入ります。",
+    shareToday: "今日を共有",
+    addPhoto: "写真を追加",
+    photo: (n, total) => `写真、${total}枚中${n}枚目`,
+  },
+  pack: {
+    names: { classic: "オリジナル", film: "フィルム", riso: "インク", earth: "アースカラー", sorbet: "シャーベット", rain: "雨", storm: "嵐", snow: "雪" },
+    question: "今日の気分は、どんな天気？",
+    feels: (w) => `今日は${w}`,
+    posterTitle: [{ grey: "2026年" }, "11月"],
+    posterLine: ["11月は|始まりも終わりも", { w: "clear" }, "で、|中旬は", { w: "sunny" }, "でした。"],
+  },
+
   // The demo: the user's own words, as a Japanese user types them (site.md §9). Stickers as noted there.
   demo: {
     hero: [
@@ -95,6 +111,14 @@ export default {
         { id: "dent", text: "歯医者", glyph: "tooth", time: "15:00", kind: "remember" },
       ],
       reflection: "長かったけど、いい日。母の声が楽しそうだった。",
+    },
+    card: {
+      intentions: [
+        { id: "c-deck", text: "資料の仕上げ", glyph: "document" },
+        { id: "c-water", text: "植物に水やり", glyph: "leaf" },
+        { id: "c-mom", text: "母に電話", glyph: "heart", done: true },
+      ],
+      remembers: [{ id: "c-dent", text: "歯医者", glyph: "tooth", time: "15:00", kind: "remember" }],
     },
     widget: {
       intentions: [

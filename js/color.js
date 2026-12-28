@@ -25,8 +25,9 @@ const P = {
   stormy: [0x3B3A8F, 0x7A4BE0, 0x46449C, 0x36348A, 0x7D52DE, 0x6A45D0, 0x9F97E4, true],
 };
 
-export function palette(f) {
-  const p = P[f];
+export function palette(f) { return readPalette(P[f]); }
+/** One palette row (P above, or a set in assets/skies.js) as colours. */
+export function readPalette(p) {
   return {
     from: hex(p[0]), to: hex(p[1]), left: hex(p[2]), leftDeep: hex(p[3]),
     right: hex(p[4]), rightDeep: hex(p[5]), glow: hex(p[6]), isDark: !!p[7],
@@ -143,11 +144,11 @@ function stops(from, to, start, end) {
   return out;
 }
 
-/** A 155° CSS gradient for a day's small sky. */
-export function swatch(morning, evening) {
-  const m = palette(morning);
+/** A 155° CSS gradient for a day's small sky. `from` picks the palettes (the app's Original, or a pack's set). */
+export function swatch(morning, evening, from_ = palette) {
+  const m = from_(morning);
   if (evening && evening !== morning) {
-    const e = palette(evening);
+    const e = from_(evening);
     const from = blend(m.from, m.to, 0.35), to = blend(e.to, e.from, 0.2);
     return `linear-gradient(155deg, ${css(m.from)} 0%, ${stops(from, to, 0.2, 1).join(", ")})`;
   }

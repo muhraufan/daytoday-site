@@ -27,7 +27,7 @@
 <link rel="alternate" hreflang="x-default" href="https://daytoday.muhraufan.com/">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/PlusJakartaSans-SemiBold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=7c35374765">
+<link rel="stylesheet" href="/styles.css?v=999901f44d">
 <!-- On an Android phone: the header button leads to the Android waitlist instead of the App Store, and the hero keeps the App Store button with the waitlist beside it (styles.css .for-android) -->
 <script>if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("is-android");</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Day to Day", "alternateName": "Day to Day: To do, and done", "url": "https://daytoday.muhraufan.com/", "downloadUrl": "https://apps.apple.com/app/id6843531792", "operatingSystem": "iOS 26.0 or later", "applicationCategory": "LifestyleApplication", "contentRating": "4+", "inLanguage": ["en", "ja", "zh-Hans"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Raufan", "url": "https://muhraufan.com"}}</script>
@@ -240,6 +240,28 @@
         <div class="note-head"><svg class="note-icon" viewBox="0 0 624 646" aria-hidden="true"><use href="#mark"/></svg><b>Day to Day</b><span data-time="14:45">2:45 PM</span></div>
         <p>歯医者 15:00、あと15分です。</p>
       </div>
+    </div>
+  </section>
+
+  <section class="share" id="share" aria-labelledby="share-title" data-share>
+    <!-- 5b. Today as a card, with photos (js/card.js). Held: tools/launch.json "site-extras"; see it locally with ?held=site-extras -->
+    <div class="share-copy">
+      <p class="eyebrow">今日のカード</p>
+      <h2 id="share-title" class="display"><span class="lead"><span class="nw">今日</span>を共有しても、</span>書いた言葉は自分だけに。</h2>
+      <p class="body-lg"><span class="nw">今日</span>の一文を書いたら、カードにして共有できます。書いたことはステッカーで表示され、タップしたものだけ言葉が表示されます。</p>
+      <div class="share-photos">
+        <h3>今日に写真を貼る</h3>
+        <p>選んだ<span class="nw">写真が、</span><span class="nw">今日</span>にステッカーとして貼られます。できるときは被写体の形に切り抜かれます。1日に3枚まで貼れます。</p>
+      </div>
+    </div>
+    <div class="share-demo">
+      <div class="tc-room"><div class="tc" data-card></div></div>
+      <div class="chips" role="group" aria-label="表示の切り替え" data-card-chips>
+        <button type="button" class="chip" data-show="today">今日</button>
+        <button type="button" class="chip" data-show="post">投稿</button>
+        <button type="button" class="chip" data-show="story">ストーリーズ</button>
+      </div>
+      <p class="share-hint" data-card-hint aria-live="polite"></p>
     </div>
   </section>
 
@@ -702,6 +724,30 @@
     </div>
   </section>
 
+  <section class="pack" id="supporter-pack" aria-labelledby="pack-title" data-pack>
+    <!-- 6c. The Supporter Pack (js/pack.js). Held with the section above -->
+    <div class="pack-head">
+      <p class="eyebrow">応援パック</p>
+      <h2 id="pack-title" class="display"><span class="lead"><span class="nw">Day to Day</span>を応援してくれる人に、</span>いくつかの特典を。</h2>
+      <p class="body-lg">一度買えば、ずっとあなたのものです。それ<span class="nw">以外は、</span><span class="nw">書いた日々</span>も含めて、すべて無料です。</p>
+    </div>
+    <div class="extras" role="tablist" aria-labelledby="pack-title" data-extras>
+      <button type="button" class="extra" role="tab" id="extra-posters" aria-controls="pack-stage" data-extra="posters"><span class="extra-mark" aria-hidden="true"></span><span class="extra-text"><b>空のポスター</b><span>ひと月や一年の空を、ポスターに。</span></span></button>
+      <button type="button" class="extra" role="tab" id="extra-lock" aria-controls="pack-stage" data-extra="lock"><span class="extra-mark" aria-hidden="true"></span><span class="extra-text"><b>ロック画面ウィジェット</b><span>アプリを開かずに、天気を選べます。</span></span></button>
+      <button type="button" class="extra" role="tab" id="extra-palettes" aria-controls="pack-stage" data-extra="palettes"><span class="extra-mark" aria-hidden="true"></span><span class="extra-text"><b>空の配色</b><span>どの<span class="nw">空も、</span>ほかの色に変えられます。タップして試せます。</span></span></button>
+      <button type="button" class="extra" role="tab" id="extra-stickers" aria-controls="pack-stage" data-extra="stickers"><span class="extra-mark" aria-hidden="true"></span><span class="extra-text"><b>ステッカーセット</b><span>書いた言葉に合うものが、さらに48枚。</span></span></button>
+      <button type="button" class="extra" role="tab" id="extra-icons" aria-controls="pack-stage" data-extra="icons"><span class="extra-mark" aria-hidden="true"></span><span class="extra-text"><b>アプリアイコン</b><span>ホーム画面の<span class="nw">アイコンを、</span>さらに7種類。</span></span></button>
+    </div>
+    <div class="pack-show">
+      <div class="pack-stage" id="pack-stage" role="tabpanel" data-pack-stage></div>
+      <div class="palette-chips" role="group" aria-label="空の配色" data-palette-chips></div>
+    </div>
+    <div class="pack-foot">
+      <p class="maker"><img src="/assets/maker.webp" width="56" height="56" alt="" loading="lazy"><span>Day to <span class="nw">Dayは、</span>私ひとりでつくっています。買っていただけると、これからもつくり続ける力になります。</span></p>
+      <p class="pack-note">サブスクではありません。<span class="nw">応援パックは、</span><span class="nw">「設定」</span>のいちばん上にあります。</p>
+    </div>
+  </section>
+
   <!-- 7. Closing -->
   <section class="closing" id="get" aria-labelledby="get-title">
     <canvas class="sky closing-sky" data-sky="closing" aria-hidden="true"></canvas>
@@ -745,7 +791,7 @@
 
 <canvas class="band" data-band aria-hidden="true"></canvas>
 
-<script type="module" src="/js/main.js?v=7c35374765"></script>
+<script type="module" src="/js/main.js?v=999901f44d"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7990801b5e6f443d8aebad3f4b5cddba"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

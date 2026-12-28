@@ -77,6 +77,22 @@ export default {
     count: (n, done) => `${n} 件·做完 ${done} 件`,
   },
 
+  // Today as a card (card.js) and the Supporter Pack (pack.js). Words: brand/copy/site-card-and-pack-languages.md; the rest are the app's.
+  share: {
+    hintToday: "轻点共享按钮，把今天做成卡片。",
+    hintCard: "轻点贴纸，卡片上会显示你写的字；\n轻点照片，就会把照片放上去。",
+    shareToday: "共享今天",
+    addPhoto: "添加照片",
+    photo: (n, total) => `照片，第 ${n} 张，共 ${total} 张`,
+  },
+  pack: {
+    names: { classic: "经典", film: "胶片", riso: "油墨", earth: "大地", sorbet: "冰沙", rain: "雨天", storm: "雷雨", snow: "雪天" },
+    question: "今天的心情，是什么天气？",
+    feels: (w) => `今天是${w}`,
+    posterTitle: [{ grey: "2026年" }, "11月"],
+    posterLine: ["11月初和月底|都是", { w: "clear" }, "，|月中是", { w: "sunny" }, "。"],
+  },
+
   // The demo: the user's own words, as a Chinese user types them (site.md §9). Stickers as noted there.
   demo: {
     hero: [
@@ -94,6 +110,14 @@ export default {
         { id: "dent", text: "牙医", glyph: "tooth", time: "15:00", kind: "remember" },
       ],
       reflection: "很长的一天，但挺好。妈妈听起来很开心。",
+    },
+    card: {
+      intentions: [
+        { id: "c-deck", text: "幻灯片收尾", glyph: "document" },
+        { id: "c-water", text: "浇花", glyph: "leaf" },
+        { id: "c-mom", text: "给妈妈打电话", glyph: "heart", done: true },
+      ],
+      remembers: [{ id: "c-dent", text: "牙医", glyph: "tooth", time: "15:00", kind: "remember" }],
     },
     widget: {
       intentions: [

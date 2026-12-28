@@ -1,10 +1,12 @@
-import { FEELINGS, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=7c35374765";
-import { makeSky, makeBand } from "./sky.js?v=7c35374765";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion, weatherWord } from "./sentence.js?v=7c35374765";
-import { T } from "./i18n.js?v=7c35374765";
-import "./lang-switch.js?v=7c35374765";
-import "./voices.js?v=7c35374765";
-import "./join.js?v=7c35374765";
+import { FEELINGS, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=999901f44d";
+import { makeSky, makeBand } from "./sky.js?v=999901f44d";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion, weatherWord } from "./sentence.js?v=999901f44d";
+import { T } from "./i18n.js?v=999901f44d";
+import "./lang-switch.js?v=999901f44d";
+import "./voices.js?v=999901f44d";
+import "./join.js?v=999901f44d";
+import { initCard } from "./card.js?v=999901f44d";
+import { initPack } from "./pack.js?v=999901f44d";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -607,6 +609,11 @@ $("[data-note-weathers]").innerHTML = FEELINGS.map((f) => `<span style="backgrou
 drawWidget();
 widgetSky(page.feeling);
 onFeeling((f) => { drawWidget(); widgetSky(f); glanceSky?.set({ leading: f, trailing: f }); });
+
+// ---------- 5b. Today as a card, and 6c. the Supporter Pack ----------
+
+initCard({ page, onFeeling });
+initPack();
 
 // ---------- Reveals ----------
 

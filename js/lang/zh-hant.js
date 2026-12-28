@@ -77,6 +77,22 @@ export default {
     count: (n, done) => `${n}件·做完${done}件`,
   },
 
+  // Today as a card (card.js) and the Supporter Pack (pack.js). Words: brand/copy/site-card-and-pack-languages.md; the rest are the app's.
+  share: {
+    hintToday: "點一下分享按鈕，把今天做成卡片。",
+    hintCard: "點一下貼紙，卡片上會顯示你寫的字；\n點一下照片，就會把照片放上去。",
+    shareToday: "分享今天",
+    addPhoto: "加入照片",
+    photo: (n, total) => `照片，第${n}張，共${total}張`,
+  },
+  pack: {
+    names: { classic: "經典", film: "底片", riso: "墨水", earth: "大地", sorbet: "雪酪", rain: "雨天", storm: "雷雨", snow: "雪天" },
+    question: "今天的心情，是什麼天氣？",
+    feels: (w) => `今天是${w}`,
+    posterTitle: [{ grey: "2026年" }, "11月"],
+    posterLine: ["11月初和月底|都是", { w: "clear" }, "，|月中是", { w: "sunny" }, "。"],
+  },
+
   // The demo: the user's own words, as someone in Taiwan types them. Calling someone is 打電話給媽媽 (Taiwan's order).
   demo: {
     hero: [
@@ -94,6 +110,14 @@ export default {
         { id: "dent", text: "牙醫", glyph: "tooth", time: "15:00", kind: "remember" },
       ],
       reflection: "很長的一天，但還不錯。媽媽聽起來很開心。",
+    },
+    card: {
+      intentions: [
+        { id: "c-deck", text: "把簡報做完", glyph: "document" },
+        { id: "c-water", text: "澆花", glyph: "leaf" },
+        { id: "c-mom", text: "打電話給媽媽", glyph: "heart", done: true },
+      ],
+      remembers: [{ id: "c-dent", text: "牙醫", glyph: "tooth", time: "15:00", kind: "remember" }],
     },
     widget: {
       intentions: [

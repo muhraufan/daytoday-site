@@ -25,7 +25,7 @@
 <link rel="alternate" hreflang="x-default" href="https://daytoday.muhraufan.com/">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/PlusJakartaSans-SemiBold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=7c35374765">
+<link rel="stylesheet" href="/styles.css?v=999901f44d">
 <!-- On an Android phone: the header button leads to the Android waitlist instead of the App Store, and the hero keeps the App Store button with the waitlist beside it (styles.css .for-android) -->
 <script>if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("is-android");</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Day to Day", "alternateName": "Day to Day: To do, and done", "url": "https://daytoday.muhraufan.com/", "downloadUrl": "https://apps.apple.com/app/id6843531792", "operatingSystem": "iOS 26.0 or later", "applicationCategory": "LifestyleApplication", "contentRating": "4+", "inLanguage": ["en", "ja", "zh-Hans"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Raufan", "url": "https://muhraufan.com"}}</script>
@@ -238,6 +238,28 @@
         <div class="note-head"><svg class="note-icon" viewBox="0 0 624 646" aria-hidden="true"><use href="#mark"/></svg><b>Day to Day</b><span data-time="14:45">2:45 PM</span></div>
         <p data-t="glance.timedTitle">Dentist at 3:00 PM, in 15 minutes.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="share" id="share" aria-labelledby="share-title" data-share>
+    <!-- 5b. Today as a card, with photos (js/card.js). Held: tools/launch.json "site-extras"; see it locally with ?held=site-extras -->
+    <div class="share-copy">
+      <p class="eyebrow" data-t="share.eyebrow">To share</p>
+      <h2 id="share-title" class="display" data-t="share.title"><span class="lead">Share today,</span> keep your words to yourself.</h2>
+      <p class="body-lg" data-t="share.body">Once today’s sentence is written, share it as a card. Each thing shows as its sticker, and its words show only if you tap it.</p>
+      <div class="share-photos">
+        <h3 data-t="share.photos.title">Put photos on today</h3>
+        <p data-t="share.photos.body">Pick a photo and it lands on today as a sticker, cut out around its subject when it can be. Up to three a day.</p>
+      </div>
+    </div>
+    <div class="share-demo">
+      <div class="tc-room"><div class="tc" data-card></div></div>
+      <div class="chips" role="group" aria-label="What to show" data-t-attr="aria-label:share.chips" data-card-chips>
+        <button type="button" class="chip" data-show="today" data-t="share.today">Today</button>
+        <button type="button" class="chip" data-show="post" data-t="share.post">Post</button>
+        <button type="button" class="chip" data-show="story" data-t="share.story">Story</button>
+      </div>
+      <p class="share-hint" data-card-hint aria-live="polite"></p>
     </div>
   </section>
 
@@ -700,6 +722,30 @@
     </div>
   </section>
 
+  <section class="pack" id="supporter-pack" aria-labelledby="pack-title" data-pack>
+    <!-- 6c. The Supporter Pack (js/pack.js). Held with the section above -->
+    <div class="pack-head">
+      <p class="eyebrow" data-t="pack.eyebrow">Supporter Pack</p>
+      <h2 id="pack-title" class="display" data-t="pack.title"><span class="lead">A few extras,</span> for supporting Day to Day.</h2>
+      <p class="body-lg" data-t="pack.body">Pay once, and they’re yours. Everything else stays free, with all your days.</p>
+    </div>
+    <div class="extras" role="tablist" aria-labelledby="pack-title" data-extras>
+      <button type="button" class="extra" role="tab" id="extra-posters" aria-controls="pack-stage" data-extra="posters"><span class="extra-mark" aria-hidden="true"></span><span class="extra-text"><b data-t="pack.posters.name">Sky posters</b><span data-t="pack.posters.line">Your month or year, as a poster.</span></span></button>
+      <button type="button" class="extra" role="tab" id="extra-lock" aria-controls="pack-stage" data-extra="lock"><span class="extra-mark" aria-hidden="true"></span><span class="extra-text"><b data-t="pack.lock.name">Lock Screen widgets</b><span data-t="pack.lock.line">Set the weather without the app.</span></span></button>
+      <button type="button" class="extra" role="tab" id="extra-palettes" aria-controls="pack-stage" data-extra="palettes"><span class="extra-mark" aria-hidden="true"></span><span class="extra-text"><b data-t="pack.palettes.name">Sky palettes</b><span data-t="pack.palettes.line">Other colours for every sky. Tap one to try it.</span></span></button>
+      <button type="button" class="extra" role="tab" id="extra-stickers" aria-controls="pack-stage" data-extra="stickers"><span class="extra-mark" aria-hidden="true"></span><span class="extra-text"><b data-t="pack.stickers.name">Sticker sets</b><span data-t="pack.stickers.line">48 more that match what you write.</span></span></button>
+      <button type="button" class="extra" role="tab" id="extra-icons" aria-controls="pack-stage" data-extra="icons"><span class="extra-mark" aria-hidden="true"></span><span class="extra-text"><b data-t="pack.icons.name">App icons</b><span data-t="pack.icons.line">Seven more for your Home Screen.</span></span></button>
+    </div>
+    <div class="pack-show">
+      <div class="pack-stage" id="pack-stage" role="tabpanel" data-pack-stage></div>
+      <div class="palette-chips" role="group" aria-label="Sky palettes" data-t-attr="aria-label:pack.palettes.name" data-palette-chips></div>
+    </div>
+    <div class="pack-foot">
+      <p class="maker"><img src="/assets/maker.webp" width="56" height="56" alt="" loading="lazy"><span data-t="pack.maker">I make Day to Day on my own. Buying this helps me keep making it.</span></p>
+      <p class="pack-note" data-t="pack.note">No subscription. The pack is at the top of Settings.</p>
+    </div>
+  </section>
+
   <!-- 7. Closing -->
   <section class="closing" id="get" aria-labelledby="get-title">
     <canvas class="sky closing-sky" data-sky="closing" aria-hidden="true"></canvas>
@@ -743,7 +789,7 @@
 
 <canvas class="band" data-band aria-hidden="true"></canvas>
 
-<script type="module" src="/js/main.js?v=7c35374765"></script>
+<script type="module" src="/js/main.js?v=999901f44d"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7990801b5e6f443d8aebad3f4b5cddba"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

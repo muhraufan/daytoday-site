@@ -18,6 +18,7 @@
   --strike: #4B4742;
   --warm-shadow: 0 1px 1px rgb(31 27 22 / .06), 0 10px 24px rgb(150 80 20 / .14);
   --out: cubic-bezier(.23, 1, .32, 1);
+  --pop: cubic-bezier(.34, 1.4, .64, 1); /* a small overshoot: presses, stickers (js/pack.js has it too) */
   --in-out: cubic-bezier(.77, 0, .175, 1);
   --gutter: clamp(20px, 5.2vw, 76px);
   --max: 1280px;
@@ -565,6 +566,228 @@ img, svg, canvas { display: block; }
 .note-weathers span { flex: 1; aspect-ratio: 1; border-radius: 30%; display: grid; place-items: center; }
 .note-weathers svg { width: 46%; height: 46%; }
 
+/* ---------- 5b. Today as a card, with photos (js/card.js) ---------- */
+
+.share { padding: clamp(80px, 12vh, 140px) var(--gutter); max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(40px, 6vw, 104px); align-items: center; }
+.share-photos { margin-top: clamp(32px, 5vh, 52px); padding-top: 30px; max-width: 30em; background: linear-gradient(to right, var(--rule) 3px, transparent 3px) 0 0 / 6px 1px repeat-x; }
+.share-photos h3 { margin: 0; font: 600 clamp(20px, 1.7vw, 24px)/1.25 "Jakarta"; letter-spacing: -0.02em; }
+.share-photos p { margin: 10px 0 0; font: 500 17px/1.55 "Jakarta"; color: var(--meta); text-wrap: pretty; }
+.share-demo { --h: clamp(500px, 74vh, 680px); display: grid; justify-items: center; }
+.tc-room { height: var(--h); width: calc(var(--h) * .8); display: grid; place-items: center; }
+
+/* Sizes are the card's own: 1080 units across (design/today-card.md §3), as container units. */
+.tc { --k: 1; position: relative; container-type: inline-size; height: 100%; aspect-ratio: 1080 / 1350; border-radius: 26px; overflow: hidden; isolation: isolate;
+  background: #FFFDF9; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 0 0 1px rgb(31 27 22 / .05), 0 2px 4px rgb(31 27 22 / .05), 0 34px 70px -24px rgb(150 80 20 / .38); }
+.tc[data-show="story"] { aspect-ratio: 1080 / 1920; }
+.tc button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; margin: 0; -webkit-tap-highlight-color: transparent; }
+.tc [hidden] { display: none !important; }
+.tc-sky { position: absolute; z-index: -1; inset: auto 0 0; height: 46%; transform-origin: 50% 100%; transition: transform .7s var(--out); } /* scaled, not resized: the gradients are in percent, so it looks the same */
+.tc.is-card .tc-sky { transform: scaleY(.274); } /* 12.6% of the card */
+.tc[data-show="story"] .tc-sky { transform: scaleY(.374); } /* 17.2% */
+.tc-top { display: flex; align-items: center; justify-content: space-between; min-height: 9cqw; margin: 7.2cqw 8.9cqw 0; }
+.tc[data-show="story"] .tc-top { margin-top: 18cqw; }
+.tc-date { margin: 0; font: 600 3.4cqw/1.2 "Jakarta"; color: rgb(31 27 22 / .62); }
+.tc-share { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px !important; border-radius: 50%; cursor: pointer;
+  transition: opacity .25s var(--out), scale .3s var(--pop), background .25s; }
+.tc-share svg { width: 23px; height: 23px; }
+.tc-share:active, .tc-share.is-pressed { scale: .94; background: var(--pill); }
+.tc.is-card .tc-share { opacity: 0; pointer-events: none; }
+.tc-sent { margin: 2.2cqw 8.9cqw 0; font: 600 calc(6.5cqw * var(--k))/1.34 "Jakarta"; letter-spacing: -0.02em; text-wrap: pretty; }
+.tc.is-card .tc-sent { font-size: calc(8.7cqw * var(--k)); line-height: 1.3; }
+.tc[data-show="story"] .tc-sent { font-size: calc(7.8cqw * var(--k)); }
+.tc-sent .fl { display: inline-block; }
+.tc-sent .lead { color: rgb(31 27 22 / .48); }
+.tc-sent b { font-weight: 600; }
+.tc .tcw { white-space: nowrap; }
+.tc .tcw-g { display: inline-block; width: .78em; height: .78em; vertical-align: -.06em; margin-right: .16em; }
+.tc-sent:lang(ja) .tcw-g, .tc-sent:lang(zh) .tcw-g { margin-left: .12em; }
+.tc .tcw-g svg { width: 100%; height: 100%; }
+.th { white-space: nowrap; display: inline; position: relative; }
+.tc.is-card .th { cursor: pointer; }
+.tc:not(.is-card) .th { cursor: default; }
+.th .art { position: relative; width: .95em; height: .95em; vertical-align: -.13em; margin-right: .16em; }
+.tc.is-card .art { width: 1em; height: 1em; margin: 0 .02em 0 .04em; transition: scale .2s var(--out), rotate .3s var(--pop); }
+.tc.is-card .th:active .art { scale: .96; }
+.th svg { width: 100%; height: 100%; overflow: visible; }
+.th .own, .th .tick { position: absolute; inset: 0; transition: translate .5s var(--out), scale .5s var(--out), opacity .3s var(--out); }
+/* On Today a done thing wears the check; on the card its own sticker is back, with the check on its corner. */
+.tc:not(.is-card) .is-done .own { opacity: 0; scale: .7; }
+.tc.is-card .tick { translate: 33% 35%; scale: .5; }
+.tc.is-card .is-done + .lead { margin-left: .1em; }
+.tc.is-card .th:not(.is-done):not(.is-open) + .lead { margin-left: -.03em; }
+.tc:not(.is-card) .is-done .words-t, .ghost.is-done { color: var(--lead); text-decoration: line-through; text-decoration-thickness: .06em; text-decoration-color: var(--strike); }
+.label-tick { display: none; }
+.tc.is-card .words, .tc.is-card .is-open .art { display: none; }
+/* The back of a sticker: its words on a white label. */
+.tc.is-card .is-open .words { display: inline-block; }
+.tc.is-card .is-open .words-t, .tc.is-card .is-open .label-tick { position: relative; z-index: 1; }
+.tc.is-card .is-open .words { position: relative; rotate: -2deg; font-size: .62em; font-weight: 700; line-height: 1.3; padding: .12em .45em .18em; border-radius: .32em; background: #fff; vertical-align: .16em;
+  box-shadow: 0 0 0 1px rgb(31 27 22 / .04), 0 .05em .1em rgb(31 27 22 / .06), 0 .25em .5em rgb(150 80 20 / .2); }
+.tc.is-card .is-open .label-tick { display: inline-block; width: 1.05em; height: 1.05em; margin-left: .3em; vertical-align: -.2em; }
+.ghost { position: absolute; margin: 0; white-space: nowrap; font-weight: 600; letter-spacing: -0.02em; transform-origin: 0 50%; pointer-events: none; }
+.tc-photos { display: flex; align-items: center; gap: 2.4cqw; margin: 4.6cqw 8.9cqw 0; min-height: 24cqw; }
+.photo { position: relative; width: 25cqw; }
+.tc.is-card .photo { width: 26cqw; cursor: pointer; }
+.tc:not(.is-card) .photo { cursor: grab; touch-action: none; }
+.photo.is-held { cursor: grabbing !important; z-index: 2; }
+.photo img { width: 100%; height: auto; rotate: var(--tilt); transition: opacity .2s var(--out), filter .2s var(--out), scale .3s var(--pop);
+  filter: grayscale(0) drop-shadow(0 1px 1px rgb(23 21 15 / .16)) drop-shadow(0 8px 10px rgb(23 21 15 / .16)); }
+.photo.is-held img { scale: 1.06; }
+.tc.is-card .photo:not(.is-on) img { opacity: .4; filter: grayscale(1) drop-shadow(0 1px 1px rgb(23 21 15 / 0)) drop-shadow(0 8px 10px rgb(23 21 15 / 0)); } /* the same list as above, so it fades */
+.tc.is-card .photo:active img { scale: .96; transition-duration: .2s, .2s, .14s; }
+.tc-blank { position: relative; width: 15cqw; aspect-ratio: 1; rotate: 5deg; cursor: pointer; filter: drop-shadow(0 1px 1px rgb(23 21 15 / .12)) drop-shadow(0 6px 8px rgb(23 21 15 / .12)); transition: scale .25s var(--out); }
+.tc-blank:active { scale: .96; }
+.tc-blank > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tc-blank > .gly { inset: 30%; width: 40%; height: 40%; opacity: .6; }
+.tc-foot { position: absolute; left: 8.9cqw; right: 8.9cqw; bottom: calc(12.6cqh + 21.7cqw); display: flex; align-items: center; gap: .9cqw; padding-top: 2cqw; font: 700 2.5cqw/1 "Jakarta"; letter-spacing: -.01em; color: rgb(31 27 22 / .66);
+  background: linear-gradient(to right, rgb(31 27 22 / .16) 55%, transparent 0) 0 0 / 1.1cqw 1px repeat-x; opacity: 0; transition: opacity .25s var(--out); }
+.tc-foot svg { width: 2.9cqw; height: 2.9cqw; }
+.tc.is-card .tc-foot { opacity: 1; transition: opacity .5s var(--out) .25s; }
+.tc-foot { bottom: 21.7cqw; }
+.tc[data-show="story"] .tc-foot { bottom: 36.5cqw; }
+
+.chips { display: flex; gap: 8px; margin-top: 26px; }
+.chip { height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--quiet); font: 600 15px/1 "Jakarta"; color: var(--ink); cursor: pointer; transition: background .25s var(--out), color .25s var(--out), scale .2s var(--out); -webkit-tap-highlight-color: transparent; }
+.chip:active { scale: .96; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.share-hint { margin: 16px 0 0; min-height: 2.9em; max-width: 34em; white-space: pre-line; font: 500 14px/1.45 "Jakarta"; color: var(--meta); text-align: center; text-wrap: balance; }
+
+/* ---------- 6c. The Supporter Pack (js/pack.js) ---------- */
+
+.pack { padding: clamp(80px, 12vh, 140px) var(--gutter); max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); grid-template-rows: auto auto 1fr; gap: 0 clamp(32px, 5vw, 80px); }
+.pack .display { font-size: clamp(34px, 4vw, 54px); }
+.pack .display:lang(zh) .lead { display: block; }
+.extras { display: grid; align-content: start; margin: 28px -16px 0; }
+.extra { display: grid; grid-template-columns: 44px 1fr; gap: 18px; align-items: center; padding: 11px 16px; border: 0; border-radius: 22px; background: transparent; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  transition: background .3s var(--out), scale .2s var(--out); -webkit-tap-highlight-color: transparent; }
+.extra:active { scale: .98; }
+.extra[aria-selected="true"] { background: rgb(31 27 22 / .055); }
+.extra-text { display: grid; gap: 3px; }
+.extra b { font: 600 20px/1.25 "Jakarta"; letter-spacing: -0.018em; }
+.extra-text > span { font: 500 15px/1.4 "Jakarta"; color: var(--meta); }
+.extra-mark { width: 44px; height: 44px; display: grid; place-items: center; transition: rotate .5s var(--pop), scale .5s var(--pop); }
+.extra[aria-selected="true"] .extra-mark { rotate: -4deg; scale: 1.1; }
+.extra-mark .stk { width: 42px; height: 42px; overflow: visible; }
+.mk { display: block; width: 36px; height: 36px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 2.5px #fff, 0 3px 7px 2px rgb(23 21 15 / .16); }
+.mk-poster { width: 31px; padding: 5px 4px; background: var(--paper); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; align-content: center; border-radius: 6px; rotate: -5deg; }
+.mk-poster i { aspect-ratio: 1; border-radius: 30%; }
+.mk-lock { width: 29px; border-radius: 8px; background: radial-gradient(90% 55% at 50% 108%, #FFAE7A, transparent), linear-gradient(#39436B, #7C6BB0); position: relative; rotate: 4deg; }
+.mk-lock i:first-child { position: absolute; inset: 8px 7px auto; height: 5px; border-radius: 3px; background: rgb(255 255 255 / .92); }
+.mk-lock i:last-child { position: absolute; left: 9px; top: 17px; width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .85); }
+.mk-pal { rotate: 6deg; border-radius: 12px; }
+.mk-icon { rotate: -4deg; }
+.mk-icon img { width: 100%; height: 100%; }
+
+.pack-show { grid-column: 2; grid-row: 1 / span 3; align-self: center; min-width: 0; }
+.pack-stage { position: relative; height: clamp(520px, 72vh, 620px); border-radius: 40px; overflow: hidden; background: #F8F2E8; box-shadow: inset 0 0 0 1px rgb(31 27 22 / .05); isolation: isolate; container-type: size; }
+.tint { position: absolute; inset: 0; z-index: -1; } /* js/pack.js, tint() */
+.view { position: absolute; inset: 0; opacity: 0; visibility: hidden; scale: .98; transition: opacity .12s var(--out), scale .12s var(--out), visibility 0s .12s; }
+.view.is-on { opacity: 1; visibility: visible; scale: 1; transition: opacity .25s var(--out), scale .35s var(--out); }
+
+.poster { --u: calc(min(80cqh, 92cqw) / 1350); position: absolute; left: 50%; top: 50%; width: calc(1080 * var(--u)); height: calc(1350 * var(--u)); padding: calc(104 * var(--u)) calc(96 * var(--u)); background: var(--paper); border-radius: 8px;
+  box-shadow: 0 0 0 1px rgb(31 27 22 / .04), 0 24px 50px -14px rgb(90 50 20 / .38); }
+.poster-month { transform: translate(-58%, -50%) rotate(-3deg); }
+.poster-year { transform: translate(-30%, -51%) rotate(6deg); }
+.poster p { margin: 0; }
+.p-title { font: 700 calc(112 * var(--u))/1 "Jakarta"; letter-spacing: -0.04em; white-space: nowrap; }
+.p-title span { color: rgb(31 27 22 / .5); }
+.p-line { margin-top: calc(26 * var(--u)) !important; font: 600 calc(38 * var(--u))/1.24 "Jakarta"; letter-spacing: -0.02em; color: rgb(31 27 22 / .5); }
+.p-wx { white-space: nowrap; color: var(--ink); }
+.p-wx svg { display: inline-block; width: .78em; height: .78em; vertical-align: -.06em; margin: 0 .16em 0 .1em; }
+.p-stickers { display: flex; gap: calc(26 * var(--u)); margin: calc(28 * var(--u)) 0 calc(24 * var(--u)) calc(8 * var(--u)); }
+.p-stickers svg { width: calc(68 * var(--u)); height: calc(68 * var(--u)); overflow: visible; }
+.p-grid { display: grid; grid-template-columns: repeat(7, calc(100 * var(--u))); gap: calc(16 * var(--u)); }
+.p-grid i { font-style: normal; }
+.p-wd { font: 600 calc(24 * var(--u))/1 "Jakarta"; color: var(--meta); padding: calc(6 * var(--u)) calc(14 * var(--u)) 0; }
+.p-day { aspect-ratio: 1; border-radius: 31%; padding: calc(12 * var(--u)) calc(14 * var(--u)); font: 700 calc(26 * var(--u))/1 "Jakarta"; }
+.p-day.is-dark { color: #fff; }
+.p-day.is-waiting { box-shadow: inset 0 0 0 1px var(--quiet); color: var(--meta); } /* until the poster is first seen */
+.p-day.is-blank { box-shadow: inset 0 0 0 1px var(--quiet); color: var(--meta); }
+.p-foot { position: absolute; left: calc(96 * var(--u)); bottom: calc(68 * var(--u)); display: flex; align-items: center; gap: calc(10 * var(--u)); font: 700 calc(26 * var(--u))/1 "Jakarta"; color: rgb(31 27 22 / .66); }
+.p-foot svg { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
+.p-year { margin-top: calc(60 * var(--u)); display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(54 * var(--u)) calc(32 * var(--u)); }
+.p-year > div { display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(4 * var(--u)); align-content: start; }
+.p-year i { aspect-ratio: 1; border-radius: 28%; }
+.p-year i.is-blank { box-shadow: inset 0 0 0 1px var(--quiet); }
+
+.lk { position: absolute; left: 50%; bottom: -14%; translate: -50% 0; width: min(400px, 84cqw); height: 100%; border-radius: 58px; border: 9px solid #1c1916; color: rgb(255 255 255 / .94); text-align: center; overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 30px 60px -16px rgb(40 24 40 / .5); }
+.lk .tint { background: radial-gradient(95% 48% at 12% 92%, color-mix(in oklab, var(--a) 88%, #40204a), transparent 75%), radial-gradient(80% 46% at 98% 84%, color-mix(in oklab, var(--b) 62%, #3a2f7a), transparent 75%), linear-gradient(#2A3550, #4A4B78 55%, #80648C); }
+.lk .lk-ghost { position: absolute; pointer-events: none; }
+.lk-island { position: absolute; left: 50%; top: 12px; width: 104px; height: 30px; margin-left: -52px; border-radius: 16px; background: #000; }
+.lk p { margin: 0; }
+.lk-inline { display: flex; justify-content: center; align-items: center; gap: 6px; padding-top: 74px; font: 600 16px/22px "Jakarta"; }
+.lk-inline svg { width: 17px; height: 17px; }
+.lk-time { font: 700 100px/1.02 "Jakarta"; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.lk-slots { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 22px; }
+.lk-rect { width: 226px; }
+.lk-q { font: 600 17px/1.3 "Jakarta"; text-align: left; padding-left: 5px; }
+.lk-row { display: flex; margin-top: 4px; }
+.lk-row button { flex: 1; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: opacity .3s var(--out), scale .3s var(--pop); -webkit-tap-highlight-color: transparent; }
+.lk-row button svg { width: 22px; height: 22px; }
+.lk-row button:active { scale: .94; }
+.lk-row.is-set button { opacity: .5; }
+.lk-row.is-set button[aria-pressed="true"] { opacity: 1; scale: 1.14; }
+.lk-circ { position: relative; flex: none; width: 76px; height: 76px; border-radius: 50%; overflow: hidden; background: rgb(255 255 255 / .13); display: grid; place-items: center; }
+.lk-circ i { position: absolute; inset: 0; background: linear-gradient(to top, rgb(255 255 255 / .5), rgb(255 255 255 / .22)); translate: 0 100%; transition: translate .9s var(--out); }
+.lk-circ.is-set i { translate: 0 62%; }
+.lk-circ span { position: relative; }
+.lk-circ svg { width: 28px; height: 28px; }
+.lk button:focus-visible { outline-color: #fff; }
+
+.v-palettes { display: flex; gap: clamp(5px, 1.4cqw, 10px); padding: clamp(16px, 4cqw, 30px); }
+.band-sky { position: relative; isolation: isolate; flex: 1; min-width: 0; border-radius: clamp(14px, 3.6cqw, 26px); overflow: hidden; box-shadow: 0 0 0 1px rgb(255 255 255 / .35), 0 14px 30px -14px rgb(90 50 20 / .35); }
+.band-sky span { position: absolute; inset: auto 0 18px; display: grid; justify-items: center; gap: 8px; transition: color .4s; }
+.band-sky.is-dark span { color: #fff; }
+.band-sky svg { width: 24px; height: 24px; }
+.band-sky b { font: 600 clamp(10px, 2.1cqw, 13px)/1.2 "Jakarta"; }
+
+.v-stickers { display: grid; grid-template-columns: repeat(8, 1fr); align-content: space-evenly; justify-items: center; padding: 18px clamp(16px, 4cqw, 34px); }
+.v-stickers span { width: min(46px, 9.4cqw); aspect-ratio: 1; scale: .3; opacity: 0; transition: scale 0s .12s, opacity 0s .12s; } /* they stay until the view has faded */
+.v-stickers.is-on span { scale: 1; opacity: 1; transition: scale .5s var(--pop) calc(var(--i) * 8ms), opacity .2s calc(var(--i) * 8ms); }
+.v-stickers svg { width: 100%; height: 100%; overflow: visible; }
+
+.v-icons { display: grid; grid-template-columns: repeat(4, 1fr); align-content: center; justify-items: center; gap: clamp(30px, 8cqh, 54px) 8px; padding: 0 clamp(12px, 4cqw, 34px); }
+.v-icons figure { margin: 0; display: grid; justify-items: center; gap: 13px; }
+.v-icons img { width: min(96px, 18cqw); height: auto; border-radius: 22.5%; box-shadow: 0 10px 22px -6px rgb(90 50 20 / .35); transition: outline-color .3s; outline: 2.5px solid transparent; outline-offset: 4px; }
+.v-icons .is-on img { outline-color: var(--ink); }
+.v-icons figcaption { font: 600 13px/1 "Jakarta"; color: var(--ink); }
+
+.palette-chips { display: flex; justify-content: center; gap: clamp(8px, 1.4vw, 18px); margin-top: 20px; }
+.pal { display: grid; justify-items: center; gap: 9px; min-width: 60px; padding: 4px; border: 0; background: none; font: 600 13px/1 "Jakarta"; color: var(--meta); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pal-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 56px; height: 46px; padding: 5px; border-radius: 15px; background: #fff; box-shadow: 0 0 0 1px rgb(31 27 22 / .06), 0 5px 12px rgb(150 80 20 / .12); outline: 2px solid transparent; outline-offset: 2.5px; transition: outline-color .25s var(--out), scale .2s var(--out); }
+.pal-sw i { border-radius: 6px; }
+.pal:active .pal-sw { scale: .95; }
+.pal[aria-pressed="true"] { color: var(--ink); }
+.pal[aria-pressed="true"] .pal-sw { outline-color: var(--ink); }
+
+.pack-foot { padding-top: 26px; }
+.maker { display: flex; align-items: center; gap: 16px; margin: 0; font: italic 500 17px/1.45 "Jakarta"; color: rgb(31 27 22 / .8); max-width: 25em; }
+.maker:lang(ja), .maker:lang(zh) { font-style: normal; }
+.maker img { flex: none; width: 56px; height: 56px; }
+.maker span { text-wrap: pretty; }
+.pack-note { margin: 14px 0 0; font: 500 14px/1.5 "Jakarta"; color: var(--meta); }
+
+/* A mouse over either section: things answer a little, as the calendar and the weather cards do. */
+@media (hover: hover) and (pointer: fine) {
+  .tc-share:hover, .chip:not([aria-pressed="true"]):hover { background: var(--pill); }
+  .extra:not([aria-selected="true"]):hover { background: rgb(31 27 22 / .03); }
+  .tc.is-card .photo:not(.is-on):hover img { opacity: .6; }
+  .lk-row.is-set button:hover { opacity: .85; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tc.is-card .th:hover:not(:active) .art { scale: 1.08; rotate: -5deg; }
+  .photo:not(.is-held):hover:not(:active) img { scale: 1.03; }
+  .tc-blank:hover:not(:active) { scale: 1.05; }
+  .extra:not([aria-selected="true"]):hover .extra-mark { rotate: -3deg; scale: 1.05; }
+  .pal:hover:not(:active) .pal-sw { scale: 1.05; }
+  .lk-row button:not([aria-pressed="true"]):hover:not(:active) { scale: 1.1; }
+}
+
 /* ---------- 6. Small on purpose ---------- */
 
 .small { padding: clamp(80px, 12vh, 140px) var(--gutter); max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; }
@@ -817,6 +1040,25 @@ html:not(.is-android) .for-android, html.is-android .for-ios { display: none !im
   .glance-stage > :not(canvas) { position: relative; inset: auto; width: 100%; max-width: 420px; }
   .lock { text-align: center; padding: 10px 0 6px; }
   .tenets { grid-template-columns: 1fr; }
+  .share { grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 6vh, 60px); }
+  .share-demo { --h: min(calc((100vw - 2 * var(--gutter)) * 1.25), 640px); }
+  .pack { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .pack-show { grid-column: 1; grid-row: 3; margin-top: 20px; }
+  /* The rows become five marks over the stage, so what a tap changes stays in view. */
+  .extras { grid-template-columns: repeat(5, 1fr); position: relative; margin: 32px 0 0; padding-bottom: 82px; max-width: 460px; }
+  .extra { display: grid; grid-template-columns: 1fr; justify-items: center; padding: 10px 0; border-radius: 20px; }
+  .extra-text { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; align-content: center; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .extra[aria-selected="true"] .extra-text { opacity: 1; transition: opacity .3s var(--out) .1s; }
+  .extra-text > span { text-wrap: balance; }
+  .lk { width: min(400px, 93cqw); }
+  .lk-slots { gap: 8px; }
+  .lk-rect { width: 218px; }
+  .lk-circ { width: 66px; height: 66px; }
+  .pal { min-width: 0; }
+  .pal > span:last-child { white-space: nowrap; }
+  .pal:lang(ja) { font-size: 11px; letter-spacing: -0.04em; }
+  .pack-stage { height: min(118vw, 600px); border-radius: 32px; }
+  .pack-foot { padding-top: 8px; }
   .footer { grid-template-columns: 1fr; justify-items: start; }
 }
 @media (max-width: 640px) {
@@ -878,6 +1120,11 @@ html:not(.launch) [data-phase="launch"], html.launch [data-phase="beta"] { displ
   [data-reveal] .tenet-glyph svg { transform: rotate(var(--tilt)) !important; }
   .add.is-hidden { opacity: 0; }
   .picker { transform: none; opacity: 0; transition: opacity .2s; }
+  .view, .v-stickers span { scale: 1 !important; }
+  .v-stickers span { opacity: 1 !important; }
+  /* The duration above also reaches things with no transition of their own, whose default is "all". In these
+     two sections only fades are left: nothing moves or changes size. */
+  #share, #share *, #supporter-pack, #supporter-pack * { transition-property: opacity, color, background-color, filter, outline-color !important; }
   .picker.is-up { opacity: 1; }
 }
 .nw { white-space: nowrap; }
