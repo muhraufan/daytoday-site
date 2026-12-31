@@ -2,10 +2,10 @@
 // and the palettes under it. A palette recolours the poster, the Lock Screen and the skies at once, as
 // in the app. Palettes are the app's own (assets/skies.js), and so are the stickers and icons.
 
-import { FEELINGS, FEELING_GLYPH, readPalette, swatch, css, blend } from "./color.js?v=b65bf3fadd";
-import { glyphSVG, stickerSVG, reduceMotion, weatherWord, OUT } from "./sentence.js?v=b65bf3fadd";
-import { SKIES } from "../assets/skies.js?v=b65bf3fadd";
-import { T } from "./i18n.js?v=b65bf3fadd";
+import { FEELINGS, FEELING_GLYPH, readPalette, swatch, css, blend } from "./color.js?v=141e08e7f6";
+import { glyphSVG, stickerSVG, reduceMotion, weatherWord, OUT } from "./sentence.js?v=141e08e7f6";
+import { SKIES } from "../assets/skies.js?v=141e08e7f6";
+import { T } from "./i18n.js?v=141e08e7f6";
 
 const SETS = Object.keys(SKIES);
 const inSet = (set) => (f) => readPalette(SKIES[set][f]);

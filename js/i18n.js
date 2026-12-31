@@ -1,9 +1,9 @@
 // The page's language: the <html lang> the page was built with (web/tools/translate.mjs).
 // Every language's words are imported here, so the deploy's version stamp reaches them all.
-import en from "./lang/en.js?v=b65bf3fadd";
-import ja from "./lang/ja.js?v=b65bf3fadd";
-import zh from "./lang/zh.js?v=b65bf3fadd";
-import zhHant from "./lang/zh-hant.js?v=b65bf3fadd";
+import en from "./lang/en.js?v=141e08e7f6";
+import ja from "./lang/ja.js?v=141e08e7f6";
+import zh from "./lang/zh.js?v=141e08e7f6";
+import zhHant from "./lang/zh-hant.js?v=141e08e7f6";
 
 const ALL = { en, ja, zh, "zh-hant": zhHant };
 // A page whose full tag has words uses them (zh-Hant never takes zh's Simplified ones); zh-Hans takes zh's.

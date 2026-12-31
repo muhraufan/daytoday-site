@@ -1,5 +1,5 @@
 // Every page loads this file, so it also brings the Japanese and Chinese heading fit.
-import "./fit-headings.js?v=b65bf3fadd";
+import "./fit-headings.js?v=141e08e7f6";
 
 // Local preview of sections that are held (data-release, tools/launch.json): add ?held=<name> to the URL.
 // What they replace (data-retire) is hidden then.

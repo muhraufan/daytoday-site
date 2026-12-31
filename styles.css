@@ -289,10 +289,12 @@ img, svg, canvas { display: block; }
   margin-top: clamp(36px, 7vh, 88px);
 }
 .lede { margin: 0; max-width: 30em; font: 500 clamp(17px, 1.4vw, 20px)/1.55 "Jakarta"; color: var(--meta); text-wrap: pretty; }
+/* The intro gives way first, so both store buttons stay beside it on a laptop. */
+.hero-foot .lede { flex: 1 1 20em; }
 .lede b { color: var(--ink); font-weight: 700; }
 .hero-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 /* A line under the hero button that only some languages have (empty in English, so hidden). */
-.hero-note { flex-basis: 100%; margin: -12px 0 0; font: 500 14px/1.45 "Jakarta"; color: var(--meta); }
+.hero-note { width: 0; min-width: 100%; margin: -12px 0 0; font: 500 14px/1.45 "Jakarta"; color: var(--meta); }
 .hero-note:empty { display: none; }
 .hero-foot > * { opacity: 0; animation: fadeUp .9s var(--out) forwards; }
 .hero-foot > :first-child { animation-delay: 1.25s; }
@@ -934,7 +936,8 @@ img, svg, canvas { display: block; }
 
 /* ---------- 7. Closing ---------- */
 
-.closing { position: relative; min-height: 100svh; display: flex; align-items: center; padding: 120px var(--gutter) 16vh; }
+/* The section and the footer fill one screen together (--foot-h: main.js, the footer's height). */
+.closing { position: relative; min-height: calc(100svh - var(--foot-h, 0px)); display: flex; align-items: center; padding: 120px var(--gutter) 64px; }
 .closing-sky { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% + var(--foot-h, 0px)); }
 .closing-inner { position: relative; width: 100%; max-width: var(--max); margin: 0 auto; }
 .sentence-closing { font-size: clamp(44px, 8vw, 120px); line-height: 1.1; letter-spacing: -0.034em; }

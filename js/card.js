@@ -3,9 +3,9 @@
 // settles into a band, and "daytoday" comes in at the foot. On the card, a tap on a sticker turns it
 // over to its words, and a tap on a photo puts it on the card, as in the app (design/today-card.md).
 
-import { palette, css, blend, FEELING_GLYPH } from "./color.js?v=b65bf3fadd";
-import { glyphSVG, stickerSVG, reduceMotion, weatherWord, SETTLE, OUT } from "./sentence.js?v=b65bf3fadd";
-import { T } from "./i18n.js?v=b65bf3fadd";
+import { palette, css, blend, FEELING_GLYPH } from "./color.js?v=141e08e7f6";
+import { glyphSVG, stickerSVG, reduceMotion, weatherWord, SETTLE, OUT } from "./sentence.js?v=141e08e7f6";
+import { T } from "./i18n.js?v=141e08e7f6";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
