@@ -1,12 +1,12 @@
-import { FEELINGS, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=999901f44d";
-import { makeSky, makeBand } from "./sky.js?v=999901f44d";
-import { Sentence, glyphSVG, stickerSVG, reduceMotion, weatherWord } from "./sentence.js?v=999901f44d";
-import { T } from "./i18n.js?v=999901f44d";
-import "./lang-switch.js?v=999901f44d";
-import "./voices.js?v=999901f44d";
-import "./join.js?v=999901f44d";
-import { initCard } from "./card.js?v=999901f44d";
-import { initPack } from "./pack.js?v=999901f44d";
+import { FEELINGS, FEELING_GLYPH, palette, isDark, swatch, css, blend } from "./color.js?v=b65bf3fadd";
+import { makeSky, makeBand } from "./sky.js?v=b65bf3fadd";
+import { Sentence, glyphSVG, stickerSVG, reduceMotion, weatherWord } from "./sentence.js?v=b65bf3fadd";
+import { T } from "./i18n.js?v=b65bf3fadd";
+import "./lang-switch.js?v=b65bf3fadd";
+import "./voices.js?v=b65bf3fadd";
+import "./join.js?v=b65bf3fadd";
+import { initCard } from "./card.js?v=b65bf3fadd";
+import { initPack } from "./pack.js?v=b65bf3fadd";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

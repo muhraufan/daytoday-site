@@ -984,6 +984,10 @@ img, svg, canvas { display: block; }
 }
 /* iPhone things for everyone else; on an Android phone (the class is set in the page's head), Android things */
 html:not(.is-android) .for-android, html.is-android .for-ios { display: none !important; }
+/* data-release="android-launch": Google Play first on an Android phone. Old links to the waitlist, /#android (the beta
+   list's launch email has one), land on the store buttons. */
+.is-android .capsule-play { order: -1; }
+.android-anchor { display: block; height: 0; scroll-margin-top: 60vh; }
 
 /* ---------- Footer ---------- */
 
@@ -1102,7 +1106,7 @@ html:not(.is-android) .for-android, html.is-android .for-ios { display: none !im
 /* Beta or App Store launch (tools/phase.mjs). Locally both are in the page; ?launch shows the launch. */
 html:not(.launch) [data-phase="launch"], html.launch [data-phase="beta"] { display: none !important; }
 /* Words waiting for an app release (tools/phase.mjs): hidden locally, left out of deploys until released. */
-[data-release]:not(html) { display: none !important; }
+[data-release]:not(html), [data-preview-gone] { display: none !important; }
 .doc-mail {
   display: inline-flex; align-items: center; min-height: 52px; margin-top: 20px; padding: 0 26px; border-radius: 999px;
   background: var(--ink); color: var(--paper) !important; text-decoration: none !important; font: 700 16px/1 "Jakarta";
@@ -1129,7 +1133,7 @@ html:not(.launch) [data-phase="launch"], html.launch [data-phase="beta"] { displ
 }
 .nw { white-space: nowrap; }
 /* Short display text in Japanese breaks between phrases (Chrome, Edge); Safari keeps its normal breaks. */
-:lang(ja) .lede, :lang(ja) .body-lg, :lang(ja) .doc-lead, :lang(ja) .step p, :lang(ja) .reflection-past, :lang(ja) .lookback { word-break: auto-phrase; }
+:lang(ja) .lede, :lang(ja) .body-lg, :lang(ja) .doc-lead, :lang(ja) .closing-note, :lang(ja) .step p, :lang(ja) .reflection-past, :lang(ja) .lookback { word-break: auto-phrase; }
 /* Japanese headings break only after 、 and 。, so a phrase never splits; a phrase too long for the line still breaks. */
 :is(:lang(ja), :lang(zh)) h2, :is(:lang(ja), :lang(zh)) h3 { word-break: keep-all; overflow-wrap: anywhere; }
 /* js/fit-headings.js: a heading whose phrase can't fit the line breaks the language's normal way. */

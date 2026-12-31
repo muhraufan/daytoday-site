@@ -1,11 +1,15 @@
 // Every page loads this file, so it also brings the Japanese and Chinese heading fit.
-import "./fit-headings.js?v=999901f44d";
+import "./fit-headings.js?v=b65bf3fadd";
 
 // Local preview of sections that are held (data-release, tools/launch.json): add ?held=<name> to the URL.
+// What they replace (data-retire) is hidden then.
 // A deploy removes held sections, so this finds nothing there.
 {
   const held = new URLSearchParams(location.search).get("held");
-  if (held) document.querySelectorAll(`[data-release="${CSS.escape(held)}"]:not(html)`).forEach((el) => el.removeAttribute("data-release"));
+  if (held) {
+    document.querySelectorAll(`[data-retire="${CSS.escape(held)}"]`).forEach((el) => { el.removeAttribute("id"); el.setAttribute("data-preview-gone", ""); });
+    document.querySelectorAll(`[data-release="${CSS.escape(held)}"]:not(html)`).forEach((el) => el.removeAttribute("data-release"));
+  }
 }
 
 // Local preview of the App Store launch (tools/phase.mjs): add ?launch to the URL. Deployed pages hold one phase only.
