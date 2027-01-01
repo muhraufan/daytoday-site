@@ -44,7 +44,7 @@
 
 <main id="main" class="doc" data-t="privacy.main">
   <h1>Privacy</h1>
-  <p class="doc-meta">Updated 31 December 2026</p>
+  <p class="doc-meta">Updated 1 January 2027</p>
 
   <p class="doc-lead">Your days are yours. Day to Day has no account, no ads and no tracking. What you write stays on your phone, and in your own iCloud or Google backup if you use one. I can’t see any of it.</p>
 
@@ -57,9 +57,10 @@
   <p>Photos you add to a day are saved with it, on your iPhone and in your own iCloud if you sync. The app gets only the photos you choose, never the rest of your library, and lifting a photo’s subject into a sticker happens on your iPhone.</p>
 
   <h3>iCloud sync</h3>
-  <p>Sync is on unless you turn it off. When it’s on, your days are kept in the private database of your own iCloud account, through Apple’s CloudKit, so your other devices have them too. Each day is stored in an encrypted field. Only your Apple Account can reach that database. I can’t. Apple’s <a href="https://www.apple.com/legal/privacy/">privacy policy</a> covers iCloud.</p>
+  <p>Sync is off until you turn it on. If you started using Day to Day before version 1.5, it was on from the start, and it stays on until you turn it off. When it’s on, your days are kept in the private database of your own iCloud account, through Apple’s CloudKit, so your other devices have them too. Each day is stored in an encrypted field. Only your Apple Account can reach that database. I can’t. Apple’s <a href="https://www.apple.com/legal/privacy/">privacy policy</a> covers iCloud.</p>
   <p>If your Apple Account’s country or region is mainland China, iCloud there is operated by GCBD (Guizhou-Cloud Big Data), and the days you sync are kept under <a href="https://www.apple.com/legal/internet-services/icloud/en/gcbd-terms.html">GCBD’s terms</a>.</p>
   <p>To keep your days on this iPhone only, turn off <span class="doc-path">Settings&nbsp;→ iCloud&nbsp;sync</span> in the app. iCloud may also send the app a silent notification when another of your devices changes something. It carries none of your writing.</p>
+  <p>Your iPhone’s own backup is separate. If it goes to iCloud or a computer, it includes your days, even with sync off. <a href="https://www.apple.com/legal/privacy/">Apple’s privacy policy</a> covers iCloud Backup.</p>
 
   <h3>Notifications</h3>
   <p>The morning and evening nudges and the reminders for timed things are scheduled on your iPhone. Their words come from your own day, on the phone, and nothing is sent from a server.</p>
@@ -68,6 +69,20 @@
   <p>When you hold the + to say your day, the app uses your iPhone’s microphone and speech recognition to turn what you say into words. It all happens on your iPhone. No sound or words are sent to me or to anyone else, and no recording is kept. Only the things you choose to add become part of your day, like anything you type.</p>
   <p>The microphone is on only while you hold the +. If you slide up to keep talking, it stays on until you tap Add or Cancel. iOS asks before the app can use the microphone, and you can turn it off at any time in <span class="doc-path">Settings&nbsp;→ Apps&nbsp;→ Day&nbsp;to&nbsp;Day</span>.</p>
   <p>The first time you speak in a language, your iPhone may download Apple’s speech model for it. That download carries nothing you say.</p>
+
+  <div>
+  <h3>Your calendar</h3>
+  <p>Turn on <span class="doc-path">Settings&nbsp;→ Your&nbsp;calendar</span> in the app, and Day to Day suggests today’s events while you write. It’s off until then. iOS calls the access “full”, because an app can’t read a calendar with less. Day to Day never adds, changes or removes an event.</p>
+  <p>It reads only today’s events, up to when your next day starts (4:00 in the morning, unless you change it), from every account in your iPhone’s calendar, Google’s included. It reads the title, the start, whether it’s all day or has an alert, the kind of calendar, the event’s ID, and whether it was cancelled or you declined it. To know that, it looks for you in the guest list, and keeps nothing about the other guests. It doesn’t read the place, the notes or the end time.</p>
+  <p>This happens on your iPhone, and nothing from your calendar is sent to me. Events you don’t add are never saved.</p>
+  <p>An event you add becomes part of your day, so it syncs through your iCloud when sync is on. To stop the suggestions, turn off <span class="doc-path">Settings&nbsp;→ Your&nbsp;calendar</span>.</p>
+  </div>
+
+  <div>
+  <h3>Your age range</h3>
+  <p>Some places expect apps to ask Apple for a person’s age range. On iOS 26.4 or later, Day to Day asks only if iOS says that applies to you. Apple may show its own notice or question.</p>
+  <p>The answer is a range, such as 18 or over, never your birth date. Day to Day works the same at every age, and doesn’t save, show or send the answer. It keeps only a note on your iPhone that it has asked.</p>
+  </div>
 
   <h3>Face ID lock</h3>
   <p>If you turn on the lock, iOS checks your face, fingerprint or passcode. The app only learns whether it worked. It never sees your face or fingerprint data.</p>
